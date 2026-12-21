@@ -3764,7 +3764,7 @@ section[id], .faq-card[id], h1, h2, h3, .breadcrumb-trail {
   min-height: 26px;
 }
 
-/* Dignified Date-Gated Visual-Only Seasonal Effects: Box Snow Piles & Light Snow Drizzle (2026-12-18 to 2027-01-05 IST, 0.000 CLS, ZERO Text) */
+/* Dignified Date-Gated Visual-Only Seasonal Effects: Progressive Organic Snow Piles & Light Snow Drizzle (2026-12-18 to 2027-01-05 IST, 0.000 CLS, ZERO Text) */
 .rg-seasonal-atmosphere {
   display: none !important;
 }
@@ -3803,6 +3803,18 @@ html.rg-seasonal-active .rg-seasonal-atmosphere {
   76% { transform: translate3d(10px, 76vh, 0); opacity: 0.54; }
   100% { transform: translate3d(-8px, 104vh, 0); opacity: 0; }
 }
+@keyframes rg-snow-accumulate {
+  0% { transform: scaleY(0.04) scaleX(0.92); opacity: 0; }
+  25% { transform: scaleY(0.32) scaleX(0.96); opacity: 0.72; }
+  65% { transform: scaleY(0.74) scaleX(0.99); opacity: 0.92; }
+  100% { transform: scaleY(1) scaleX(1); opacity: 1; }
+}
+@keyframes rg-snow-accumulate-flip {
+  0% { transform: scaleY(0.04) scaleX(-0.92); opacity: 0; }
+  25% { transform: scaleY(0.32) scaleX(-0.96); opacity: 0.72; }
+  65% { transform: scaleY(0.74) scaleX(-0.99); opacity: 0.92; }
+  100% { transform: scaleY(1) scaleX(-1); opacity: 1; }
+}
 .rg-snowflake,
 .rg-gold-mote {
   position: absolute;
@@ -3838,14 +3850,12 @@ html.rg-seasonal-active .rg-seasonal-atmosphere {
 .rg-snowflake:nth-child(17) { left: 93%; width: 3px;   height: 3px;   animation-duration: 19.0s; animation-delay: -16.4s; }
 .rg-snowflake:nth-child(18) { left: 97%; width: 5px;   height: 5px;   animation-duration: 13.2s; animation-delay: -3.1s; }
 
-/* Below-the-fold section deferral preserves 100 Mobile FCP/LCP while section padding prevents snow-pile clipping */
 html.rg-seasonal-active:not(.rg-anchored) #testimonials,
 html.rg-seasonal-active:not(.rg-anchored) #contact {
   content-visibility: auto;
   contain-intrinsic-size: auto 1050px;
 }
 
-/* Small Accumulated Snow Piles on Top of Boxes (zero CSS mask layers for fast mobile rasterization) */
 html.rg-seasonal-active .glass-panel,
 html.rg-seasonal-active .editorial-canvas,
 html.rg-seasonal-active .calc-panel,
@@ -3871,24 +3881,37 @@ html.rg-seasonal-active .residence-card:hover::before {
   content: "" !important;
   display: block !important;
   position: absolute !important;
-  top: -9px !important;
-  left: 14px !important;
-  right: 14px !important;
+  top: -8px !important;
+  left: 12px !important;
+  right: 12px !important;
   width: auto !important;
-  height: 16px !important;
-  transform: none !important;
+  height: var(--snow-pile-h, 12px) !important;
+  transform-origin: bottom center !important;
   transition: none !important;
   pointer-events: none !important;
   z-index: 6 !important;
-  opacity: 1 !important;
-  background: transparent url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20360%2022'%20preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient%20id='s'%20x1='0'%20y1='0'%20x2='0'%20y2='1'%3E%3Cstop%20offset='0%25'%20stop-color='%23ffffff'%20stop-opacity='0.98'/%3E%3Cstop%20offset='65%25'%20stop-color='%23f1f7fd'%20stop-opacity='0.95'/%3E%3Cstop%20offset='100%25'%20stop-color='%23d5e7f7'%20stop-opacity='0.92'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20fill='%23aacce8'%20fill-opacity='0.52'%20d='M0,13.0%20C18,12.8%2034,5.8%2064,5.8%20C92,5.8%20108,10.6%20134,10.6%20C162,10.6%20182,3.4%20218,3.4%20C254,3.4%20272,9.8%20298,9.8%20C324,9.8%20342,12.8%20360,13.0%20C342,13.8%20322,16.4%20298,16.2%20C270,16.0%20252,20.2%20218,20.2%20C184,20.2%20164,16.1%20134,16.1%20C106,16.1%2090,18.8%2064,18.8%20C36,18.8%2018,13.8%200,13.0%20Z'/%3E%3Cpath%20fill='url(%23s)'%20d='M0,12.8%20C18,12.4%2034,4.2%2064,4.2%20C92,4.2%20108,9.4%20134,9.4%20C162,9.4%20182,2.0%20218,2.0%20C254,2.0%20272,8.6%20298,8.6%20C324,8.6%20342,12.4%20360,12.8%20C342,13.3%20322,15.0%20298,14.8%20C270,14.6%20252,18.6%20218,18.6%20C184,18.6%20164,14.7%20134,14.7%20C106,14.7%2090,17.2%2064,17.2%20C36,17.2%2018,13.3%200,12.8%20Z'/%3E%3C/svg%3E") repeat-x 0 0 / 340px 16px !important;
+  will-change: transform, opacity;
+  background: transparent url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20360%2022'%20preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient%20id='s'%20x1='0'%20y1='0'%20x2='0'%20y2='1'%3E%3Cstop%20offset='0%25'%20stop-color='%23ffffff'%20stop-opacity='0.98'/%3E%3Cstop%20offset='62%25'%20stop-color='%23eef6fd'%20stop-opacity='0.94'/%3E%3Cstop%20offset='100%25'%20stop-color='%23cce2f5'%20stop-opacity='0.88'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20fill='%239ec6e6'%20fill-opacity='0.48'%20d='M14,15%20C22,9%2036,6%2054,6%20C72,6%2084,11%2094,15%20C80,17%2066,19%2052,19%20C36,19%2024,17%2014,15%20Z%20M142,15%20C154,10%20168,8%20184,8%20C200,8%20212,11%20222,15%20C206,17%20192,18%20182,18%20C168,18%20154,17%20142,15%20Z%20M274,15%20C286,8%20302,4%20322,4%20C338,4%20348,9%20354,15%20C340,17%20328,19%20316,19%20C298,19%20286,17%20274,15%20Z'/%3E%3Cpath%20fill='url(%23s)'%20d='M14,14%20C22,7.5%2036,4.5%2054,4.5%20C72,4.5%2084,9.5%2094,14%20C80,15.5%2066,17%2052,17%20C36,17%2024,15.5%2014,14%20Z%20M142,14%20C154,8.5%20168,6.5%20184,6.5%20C200,6.5%20212,9.5%20222,14%20C206,15.5%20192,16.5%20182,16.5%20C168,16.5%20154,15.5%20142,14%20Z%20M274,14%20C286,6.5%20302,2.5%20322,2.5%20C338,2.5%20348,7.5%20354,14%20C340,15.5%20328,17%20316,17%20C298,17%20286,15.5%20274,14%20Z'/%3E%3C/svg%3E") repeat-x 0 0 / 340px 100% !important;
+  animation: rg-snow-accumulate var(--snow-acc-dur, 15s) cubic-bezier(0.22, 1, 0.36, 1) var(--snow-acc-delay, 0.8s) both !important;
 }
-html.rg-seasonal-active .glass-panel:nth-child(2n)::before,
-html.rg-seasonal-active .calc-panel:nth-child(2n)::before {
-  background-size: 100% 16px !important;
+html.rg-seasonal-active .glass-panel:nth-of-type(2n)::before,
+html.rg-seasonal-active .calc-panel:nth-of-type(2n)::before {
+  --snow-pile-h: 10px;
+  --snow-acc-dur: 16.5s;
+  --snow-acc-delay: 1.8s;
+  animation-name: rg-snow-accumulate-flip !important;
+  background-size: 380px 100% !important;
 }
-html.rg-seasonal-active .glass-panel:nth-child(3n)::before {
-  background-size: 50% 15px !important;
+html.rg-seasonal-active .glass-panel:nth-of-type(3n)::before {
+  --snow-pile-h: 14px;
+  --snow-acc-dur: 18s;
+  --snow-acc-delay: 2.8s;
+  background-size: 300px 100% !important;
+}
+html.rg-seasonal-active .glass-panel:nth-of-type(4n)::before {
+  --snow-pile-h: 9px;
+  --snow-acc-dur: 14.5s;
+  --snow-acc-delay: 3.6s;
 }
 html.rg-seasonal-active .map-wrapper {
   border-top-color: rgba(232, 245, 255, 0.72) !important;
@@ -3900,10 +3923,12 @@ html.rg-seasonal-active .map-wrapper::before {
   top: 0 !important;
   left: 16px !important;
   right: 16px !important;
-  height: 11px !important;
+  height: 10px !important;
+  transform-origin: top center !important;
   pointer-events: none !important;
   z-index: 6 !important;
-  background: transparent url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20360%2014'%20preserveAspectRatio='none'%3E%3Cpath%20fill='%23aacce8'%20fill-opacity='0.48'%20d='M0,0%20L360,0%20C342,3.8%20318,7.4%20292,7.4%20C264,7.4%20248,11.6%20214,11.6%20C178,11.6%20160,6.2%20132,6.2%20C104,6.2%2088,9.8%2060,9.8%20C34,9.8%2016,3.8%200,0%20Z'/%3E%3Cpath%20fill='%23f5faff'%20fill-opacity='0.94'%20d='M0,0%20L360,0%20C342,2.8%20318,6.0%20292,6.0%20C264,6.0%20248,9.8%20214,9.8%20C178,9.8%20160,4.8%20132,4.8%20C104,4.8%2088,8.2%2060,8.2%20C34,8.2%2016,2.8%200,0%20Z'/%3E%3C/svg%3E") repeat-x 0 0 / 360px 11px !important;
+  background: transparent url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20360%2014'%20preserveAspectRatio='none'%3E%3Cpath%20fill='%239ec6e6'%20fill-opacity='0.45'%20d='M12,0%20L86,0%20C74,6%2060,9%2046,9%20C32,9%2020,5%2012,0%20Z%20M150,0%20L218,0%20C206,5%20194,7.5%20182,7.5%20C170,7.5%20158,5%20150,0%20Z%20M272,0%20L348,0%20C338,6.5%20324,10.5%20308,10.5%20C292,10.5%20280,6.5%20272,0%20Z'/%3E%3Cpath%20fill='%23f5faff'%20fill-opacity='0.94'%20d='M12,0%20L86,0%20C74,4.8%2060,7.5%2046,7.5%20C32,7.5%2020,4.2%2012,0%20Z%20M150,0%20L218,0%20C206,4%20194,6%20182,6%20C170,6%20158,4%20150,0%20Z%20M272,0%20L348,0%20C338,5.2%20324,8.8%20308,8.8%20C292,8.8%20280,5.2%20272,0%20Z'/%3E%3C/svg%3E") repeat-x 0 0 / 360px 10px !important;
+  animation: rg-snow-accumulate 16s cubic-bezier(0.22, 1, 0.36, 1) 1.4s both !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -3914,8 +3939,22 @@ html.rg-seasonal-active .map-wrapper::before {
   }
   .rg-snowflake,
   .rg-gold-mote {
-    opacity: 0.2 !important;
+    opacity: 0.18 !important;
     transform: translate3d(0, 120px, 0) !important;
+  }
+  html.rg-seasonal-active .glass-panel::before,
+  html.rg-seasonal-active .office-card::before,
+  html.rg-seasonal-active .central-contact-banner::before,
+  html.rg-seasonal-active .banner-stats::before,
+  html.rg-seasonal-active .residence-card::before,
+  html.rg-seasonal-active .editorial-canvas::before,
+  html.rg-seasonal-active .calc-panel::before,
+  html.rg-seasonal-active .editorial-links-box::before,
+  html.rg-seasonal-active .error-card::before,
+  html.rg-seasonal-active .map-wrapper::before {
+    animation: none !important;
+    transform: scaleY(1) scaleX(1) !important;
+    opacity: 0.9 !important;
   }
   .map-wrapper.map-force-motion .map-origin-halo {
     animation: rg-origin-pulse 2.8s ease-in-out infinite !important;
