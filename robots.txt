@@ -1,6 +1,6 @@
 # ==============================================================================
 # robots.txt for https://ramyachandrachambers.com/
-# Designed for Full Search Engine Crawlability and AI Agent Accessibility (2026)
+# Designed for Full Search Engine Crawlability and AI Agent Accessibility (2027)
 # ==============================================================================
 
 # Traditional Search Engines
@@ -31,8 +31,7 @@ Allow: /
 User-agent: Applebot
 Allow: /
 
-# Frontier AI Agents & Large Language Model Crawlers
-# Frontier AI Search & Answer Engine Crawlers (2026 Standards)
+# Frontier AI Search, Answer Engine & Large Language Model Crawlers
 User-agent: GPTBot
 Allow: /
 
@@ -66,7 +65,13 @@ Allow: /
 User-agent: Google-Extended
 Allow: /
 
+User-agent: GoogleOther
+Allow: /
+
 User-agent: Applebot-Extended
+Allow: /
+
+User-agent: Amazonbot
 Allow: /
 
 User-agent: cohere-ai
@@ -93,7 +98,7 @@ Allow: /
 Disallow: /admin/
 Disallow: /private/
 
-# Explicitly ensure styles, scripts, fonts, and images are renderable
+# Explicitly ensure styles, scripts, fonts, images, and AI manifests are renderable
 Allow: /*.css$
 Allow: /*.js$
 Allow: /*.svg$
@@ -109,6 +114,7 @@ Allow: /llms.txt
 Allow: /llms-full.txt
 Allow: /ai.txt
 Allow: /.well-known/ai.txt
+Allow: /.well-known/ai-catalog.json
 Allow: /.well-known/agents.json
 Allow: /.well-known/security.txt
 

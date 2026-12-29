@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: https:; frame-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' mailto: tel:;">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'inline-speculation-rules'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: https:; frame-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' mailto: tel:;">
 <title>Sri Lanka Stamp Duty &amp; CGT Calculator | RG Chambers</title>
 <link rel="preload" href="assets/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin><style id="rg-critical-base">html{background-color:#01120c!important;margin:0!important;padding:0!important;overflow-x:clip!important}body{background-color:#01120c!important;color:#f8faf9!important;margin:0!important;padding:0!important;overflow-x:clip!important}#frosted-glass-canvas{position:fixed!important;top:0!important;left:0!important;width:100%!important;height:100vh!important;height:100svh!important;z-index:-1!important;pointer-events:none!important;display:block!important}@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:400 700;font-display:swap;src:url('assets/fonts/cormorant-garamond-latin.woff2') format('woff2')}@font-face{font-family:'Cormorant Garamond';font-style:italic;font-weight:400 700;font-display:swap;src:url('assets/fonts/cormorant-garamond-italic-latin.woff2') format('woff2')}@font-face{font-family:'Cormorant Garamond Fallback';font-weight:100 600;src:local('Georgia'),local('Times New Roman');size-adjust:88.2%;ascent-override:104.3%;descent-override:32.8%;line-gap-override:0%}@font-face{font-family:'Cormorant Garamond Fallback';font-weight:700 900;src:local('Georgia'),local('Times New Roman');size-adjust:83.2%;ascent-override:110.5%;descent-override:34.8%;line-gap-override:0%}@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:400 700;font-display:swap;src:url('assets/fonts/plus-jakarta-sans-latin.woff2') format('woff2')}@font-face{font-family:'Plus Jakarta Sans Fallback';src:local('Segoe UI'),local('Arial');size-adjust:107.8%;ascent-override:96.5%;descent-override:20.4%;line-gap-override:0%}.faq-header-hero{contain:layout style}.faq-title>span{display:block}</style>
 <link rel="stylesheet" href="css/subpages.min.css?v=20261226polish" fetchpriority="high">
@@ -49,7 +49,7 @@
 <link rel="alternate" type="text/markdown" title="LLM Context Standard" href="https://ramyachandrachambers.com/llms.txt">
 <link rel="alternate" type="text/plain" title="AI Directives" href="https://ramyachandrachambers.com/.well-known/ai.txt">
 <script type="speculationrules">
-{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/*#*","/*.pdf"]}}]},"eagerness":"moderate"}]}
+{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/*#*","/*.pdf","/about.html","/contact.html","/practice-areas.html","/services.html","/testimonials.html"]}},{"not":{"selector_matches":"[href^='tel:'],[href^='mailto:'],[href^='#'],[target='_blank'],[rel~='nofollow']"}}]},"eagerness":"moderate"}],"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/*#*","/*.pdf","/about.html","/contact.html","/practice-areas.html","/services.html","/testimonials.html"]}},{"not":{"selector_matches":"[href^='tel:'],[href^='mailto:'],[href^='#'],[target='_blank'],[rel~='nofollow']"}}]},"eagerness":"moderate"}]}
 </script>
 <style>
 .calc-tabs{display:flex;flex-wrap:wrap;gap:.75rem;margin:1.75rem 0 1.5rem}
@@ -70,6 +70,36 @@ button:not(.faq-header):not(.accordion-header),.calc-tab,.btn{white-space:nowrap
 .calc-result-amount{font-family:var(--font-serif,'Cormorant Garamond',Georgia,serif);font-size:clamp(1.9rem,4vw,2.6rem);font-weight:700;color:#ffffff;margin:0 0 .5rem;line-height:1.15}
 .calc-result-breakdown{margin:0;color:#e2e8f0;font-size:.95rem;line-height:1.6}
 .calc-result-note{margin:.65rem 0 0;color:#cbd5e1;font-size:.88rem;line-height:1.55}
+.calc-steps{display:flex;flex-wrap:wrap;gap:.55rem;list-style:none;margin:0 0 1.2rem;padding:0}
+.calc-step{display:inline-flex;align-items:center;gap:.45rem;padding:.38rem .75rem;border-radius:999px;border:1px solid rgba(212,175,106,.28);background:rgba(6,24,18,.88);color:#c3d2cc;font-size:.82rem;font-weight:600}
+.calc-step.is-done{border-color:rgba(242,200,121,.62);color:#fae3ad}
+.calc-step-num{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:rgba(242,200,121,.18);color:#fae3ad;font-size:.74rem;font-weight:700}
+.calc-step.is-done .calc-step-num{background:#f2c879;color:#03120e}
+.calc-presets{margin:.25rem 0 1.15rem}
+.calc-presets-label{margin:0 0 .5rem;font-size:.84rem;font-weight:600;color:#c3d2cc}
+.calc-chip-row{display:flex;flex-wrap:wrap;gap:.55rem}
+.calc-chip{min-height:44px;min-width:48px;padding:.45rem .85rem;border-radius:999px;border:1px solid rgba(212,175,106,.38);background:rgba(6,26,19,.92);color:#f1f5f9;font-family:inherit;font-size:.86rem;font-weight:600;cursor:pointer;transition:transform 150ms ease,background-color 180ms ease,border-color 180ms ease,color 180ms ease}
+.calc-chip:hover{border-color:#fae3ad;background:rgba(242,200,121,.16)}
+.calc-chip[aria-pressed="true"]{background:#f2c879;border-color:#fae3ad;color:#03120e;font-weight:700}
+.calc-bars{margin:1rem 0 .85rem;padding:.9rem 1rem;border-radius:10px;background:rgba(4,18,13,.84);border:1px solid rgba(212,175,106,.24)}
+.calc-bars-title{margin:0 0 .65rem;font-size:.82rem;text-transform:uppercase;letter-spacing:.07em;color:#fae3ad;font-weight:700}
+.calc-bar-row{margin-bottom:.6rem}
+.calc-bar-row:last-child{margin-bottom:0}
+.calc-bar-meta{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:.45rem;font-size:.88rem;color:#e8efe9;margin-bottom:.28rem}
+.calc-bar-val{font-weight:700;color:#fae3ad;font-variant-numeric:tabular-nums}
+.calc-bar-track{position:relative;height:8px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden}
+.calc-bar-fill{position:absolute;inset:0;border-radius:999px;transform-origin:left center;transform:scaleX(0);transition:transform 260ms cubic-bezier(.22,1,.36,1)}
+.calc-bar-fill--duty{background:linear-gradient(90deg,#f2c879,#fae3ad)}
+.calc-bar-fill--cgt{background:linear-gradient(90deg,#34d399,#6ee7b7)}
+.calc-bar-fill--legal{background:linear-gradient(90deg,#93c5fd,#bfdbfe)}
+.calc-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.65rem;margin-top:1rem}
+.calc-action-btn{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;min-height:48px;min-width:48px;padding:.55rem 1.15rem;border-radius:10px;border:1px solid rgba(242,200,121,.5);background:rgba(6,26,19,.94);color:#fae3ad;font-family:inherit;font-size:.9rem;font-weight:600;cursor:pointer;transition:transform 160ms ease,background-color 180ms ease}
+.calc-action-btn:hover{background:rgba(242,200,121,.16)}
+.calc-action-btn--primary{background:linear-gradient(135deg,#fae3ad 0%,#f2c879 100%);border-color:#fae3ad;color:#03120e;font-weight:700}
+.calc-action-btn--primary:hover{background:linear-gradient(135deg,#fff0c9 0%,#f5d08a 100%)}
+.calc-copy-status{font-size:.86rem;font-weight:600;color:#6ee7b7;min-height:1.2em}
+@media (prefers-reduced-motion:reduce){.calc-chip,.calc-bar-fill,.calc-action-btn{transition:none!important}}
+@media print{html,body{background:#fff!important;color:#111!important}.glass-panel,.calc-panel,.calc-result,.calc-bars,.editorial-callout,.faq-block,.rate-table{background:#fff!important;color:#111!important;border-color:#999!important;box-shadow:none!important}.calc-result-amount,.calc-result-label,.calc-bars-title,h1,h2,h3,strong{color:#111!important}.calc-result-breakdown,.calc-result-note,.calc-bar-meta,.calc-bar-val,.rate-table td,.rate-table th{color:#222!important}.calc-actions,.calc-presets,.calc-tabs,.calc-steps,.breadcrumb-trail,.editorial-links-box,.site-footer{display:none!important}}
 .rate-table-wrap{overflow-x:auto;margin:1.5rem 0 2rem;border-radius:10px;border:1px solid rgba(212,175,106,.24)}
 .rate-table{width:100%;border-collapse:collapse;background:rgba(4,18,13,.84);color:#e2e8f0;font-size:.95rem}
 .rate-table th,.rate-table td{padding:.85rem 1rem;text-align:left;border-bottom:1px solid rgba(212,175,106,.16);vertical-align:top}
@@ -86,7 +116,7 @@ button:not(.faq-header):not(.accordion-header),.calc-tab,.btn{white-space:nowrap
 main article{content-visibility:auto;contain-intrinsic-size:auto 950px}
 .site-footer{content-visibility:auto;contain-intrinsic-size:auto 320px}
 </style>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LegalService","@id":"https://ramyachandrachambers.com/#organization","name":"Ramyachandra Gunasekera Chambers","url":"https://ramyachandrachambers.com/","telephone":"+94 41 223 9429","email":"ramyachandra@sltnet.lk","areaServed":[{"@type":"AdministrativeArea","name":"Matara District"},{"@type":"AdministrativeArea","name":"Southern Province, Sri Lanka"},{"@type":"City","name":"Matara"},{"@type":"Country","name":"Sri Lanka"},{"@type":"Country","name":"United Kingdom"},{"@type":"Country","name":"Australia"},{"@type":"Country","name":"Canada"},{"@type":"Country","name":"United States"},{"@type":"Country","name":"United Arab Emirates"},{"@type":"Country","name":"Singapore"},{"@type":"Place","name":"European Union"}],"availableLanguage":["English","Sinhala"],"contactPoint":[{"@type":"ContactPoint","telephone":"+94-41-223-9429","contactType":"customer service","email":"ramyachandra@sltnet.lk","areaServed":["LK","GB","AU","CA","US","AE","SG","EU"],"availableLanguage":["English","Sinhala"],"hoursAvailable":{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday"],"opens":"08:00","closes":"17:00","description":"Monday to Friday, 08:00-17:00 Sri Lanka Standard Time (IST / UTC+5:30)"}},{"@type":"ContactPoint","telephone":"+94-71-423-6429","contactType":"customer service","email":"ramyachandra@sltnet.lk","description":"Direct Mobile & WhatsApp Coordination for Local & Overseas Clients (IST / UTC+5:30)","areaServed":["LK","GB","AU","CA","US","AE","SG","EU"],"availableLanguage":["English","Sinhala"],"hoursAvailable":{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday"],"opens":"08:00","closes":"17:00","description":"Monday to Friday, 08:00-17:00 Sri Lanka Standard Time (IST / UTC+5:30)"}}],"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday"],"opens":"08:00","closes":"17:00","description":"Monday to Friday, 08:00-17:00 Sri Lanka Standard Time (IST / UTC+5:30)"}],"sameAs":["https://www.google.com/maps/search/?api=1&query=WGVW%2BJ3%20Matara%2C%20Sri%20Lanka","https://www.google.com/maps/search/?api=1&query=XF8W%2BRPQ%20Kamburugamuwa%2C%20Sri%20Lanka"],"hasMap":["https://www.google.com/maps/search/?api=1&query=WGVW%2BJ3%20Matara%2C%20Sri%20Lanka","https://www.google.com/maps/search/?api=1&query=XF8W%2BRPQ%20Kamburugamuwa%2C%20Sri%20Lanka"]},{"@type":"WebPage","@id":"https://ramyachandrachambers.com/sri-lanka-stamp-duty-calculator.html#webpage","url":"https://ramyachandrachambers.com/sri-lanka-stamp-duty-calculator.html","name":"Sri Lanka Stamp Duty & CGT Calculator | RG Chambers","description":"Calculate 2026 Sri Lanka Stamp Duty for Transfer, Gift, Lease, and Mortgage deeds plus 15% Capital Gains Tax (CGT) instantly with statutory rate tables.","datePublished":"2026-12-10","dateModified":"2026-12-29","isPartOf":{"@id":"https://ramyachandrachambers.com/#organization"},"breadcrumb":{"@id":"https://ramyachandrachambers.com/sri-lanka-stamp-duty-calculator.html#breadcrumb"},"inLanguage":"en","speakable":{"@type":"SpeakableSpecification","cssSelector":["h1",".aeo-answer-box"]}},{"@type":"WebApplication","@id":"https://ramyachandrachambers.com/sri-lanka-stamp-duty-calculator.html#calculator","name":"Sri Lanka Stamp Duty & 2026 CGT Calculator","url":"https://ramyachandrachambers.com/sri-lanka-stamp-duty-calculator.html","applicationCategory":"FinanceApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript for live calculation; full statutory rate tables available in static HTML.","offers":{"@type":"Offer","price":"0","priceCurrency":"LKR"},"provider":{"@id":"https://ramyachandrachambers.com/#organization"}},{"@type":"BreadcrumbList","@id":"https://ramyachandrachambers.com/sri-lanka-stamp-duty-calculator.html#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://ramyachandrachambers.com/"},{"@type":"ListItem","position":2,"name":"Sri Lanka Stamp Duty & CGT Calculator","item":"https://ramyachandrachambers.com/sri-lanka-stamp-duty-calculator.html"}]},{"@type":"FAQPage","@id":"https://ramyachandrachambers.com/sri-lanka-stamp-duty-calculator.html#faq","mainEntity":[{"@type":"Question","name":"How is Stamp Duty calculated on a Deed of Transfer in Sri Lanka?","acceptedAnswer":{"@type":"Answer","text":"Stamp duty on a Sri Lankan Deed of Transfer (Sale) of immovable property is 3% on the first Rs. 100,000 of market value and 4% on the balance exceeding Rs. 100,000, payable to the relevant Provincial Revenue Department."}},{"@type":"Question","name":"What is the Stamp Duty rate on a Deed of Gift in Sri Lanka?","acceptedAnswer":{"@type":"Answer","text":"Stamp duty on a Sri Lankan Deed of Gift of immovable property is 3% on the first Rs. 50,000 of market value and 2% on the balance exceeding Rs. 50,000."}},{"@type":"Question","name":"What is the Stamp Duty rate on Lease and Rent Agreements in Sri Lanka?","acceptedAnswer":{"@type":"Answer","text":"Effective April 1, 2025, stamp duty on a Sri Lankan lease or hire agreement of immovable property is 2% of the total aggregate rent payable over the full lease term."}},{"@type":"Question","name":"What is the 2026 Capital Gains Tax (CGT) rate on property sales in Sri Lanka?","acceptedAnswer":{"@type":"Answer","text":"Under the Inland Revenue (Amendment) Act, No. 11 of 2026 (effective June 3, 2026), Capital Gains Tax on the realization of an investment asset in Sri Lanka is 15% for individuals and partnerships and 30% for companies, payable within 30 days after the end of the month of realization."}},{"@type":"Question","name":"When is a residential property exempt from Sri Lanka Capital Gains Tax (CGT)?","acceptedAnswer":{"@type":"Answer","text":"Under the Inland Revenue Act, No. 24 of 2017, a principal place of residence is exempt from Capital Gains Tax if the individual owned the property continuously for at least three years prior to disposal and lived in it for at least two of those three years."}}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["Person","Attorney"],"@id":"https://ramyachandrachambers.com/#attorney-person","name":"Ramyachandra Gunasekera","alternateName":["Attorney Ramyachandra Gunasekera","Ramyachandra Gunasekera Attorney-at-Law"],"url":"https://ramyachandrachambers.com/#about","jobTitle":"Senior Attorney-at-Law, Bilingual Notary Public & Registered Company Secretary","worksFor":{"@id":"https://ramyachandrachambers.com/#organization"},"alumniOf":{"@type":"EducationalOrganization","name":"Sri Lanka Law College"},"hasCredential":[{"@type":"EducationalOccupationalCredential","credentialCategory":"Professional Admission","name":"Enrolled Attorney-at-Law of the Supreme Court of Sri Lanka (Enrolled 1988)","recognizedBy":{"@type":"Organization","name":"Supreme Court of Sri Lanka"}},{"@type":"EducationalOccupationalCredential","credentialCategory":"Statutory Warrant","name":"Bilingual Notary Public (English & Sinhala) — Matara Judicial Zone","recognizedBy":{"@type":"Organization","name":"Registrar General's Department, Sri Lanka"}},{"@type":"EducationalOccupationalCredential","credentialCategory":"Statutory Registration","name":"Registered Company Secretary — Registration No. RCS1000052","recognizedBy":{"@type":"Organization","name":"Department of the Registrar of Companies, Sri Lanka"}}],"memberOf":[{"@type":"Organization","name":"Bar Association of Sri Lanka (BASL)"},{"@type":"Organization","name":"Matara Bar Association"}],"knowsLanguage":["en","si"],"knowsAbout":["All Types of Sri Lankan Deeds & Agreements","Property Conveyancing & 30-Year Land Registry Title Searches","Bim Saviya Title Registration (Act No. 21 of 1998)","Prevention of Frauds Ordinance No. 7 of 1840","Registration of Documents Ordinance No. 23 of 1927","Companies Act No. 7 of 2007 & Amendment Act No. 12 of 2025","Beneficial Ownership (BO 1–BO 8) Filing on bo.drc.gov.lk","eROC Company Registration & Annual Return (Form 15 / BO 4)","Overseas Power of Attorney (2022 & 2024 Amendments)","Partition Law No. 21 of 1977 & Civil/Criminal Litigation","Last Wills, Testamentary Probate & Sri Lanka Stamp Duty / 2026 CGT"],"sameAs":["https://www.linkedin.com/company/ramyachandrachambers","https://www.srilankabarlaw.org/member/ramyachandra-gunasekera","https://maps.google.com/?cid=126488349202"],"description":"Senior practicing Attorney-at-Law (enrolled 1988), Bilingual Notary Public, and Registered Company Secretary (DRC Reg. No. RCS1000052) with over 35 years of legal practice in Matara and across Sri Lanka."},{"@type":["Organization","LegalService","Attorney"],"@id":"https://ramyachandrachambers.com/#organization","name":"Ramyachandra Gunasekera Chambers","alternateName":["RG Chambers","Ramyachandra Chambers Matara"],"url":"https://ramyachandrachambers.com/","logo":"https://ramyachandrachambers.com/searchlogo.svg","image":"https://ramyachandrachambers.com/photo.webp","description":"Established legal counsel (1988), all types of Sri Lankan deeds and agreements, 30-year title conveyancing, bilingual Notary Public attestations, Registered Company Secretary (RCS1000052) eROC & BO 1–BO 8 filings, and court litigation in Matara and across Sri Lanka.","telephone":"+94 41 223 9429","email":"ramyachandra@sltnet.lk","foundingDate":"1988","priceRange":"$","founder":{"@id":"https://ramyachandrachambers.com/#attorney-person"},"employee":[{"@id":"https://ramyachandrachambers.com/#attorney-person"}],"contactPoint":[{"@type":"ContactPoint","telephone":"+94-41-223-9429","contactType":"customer service","email":"ramyachandra@sltnet.lk","areaServed":["LK","GB","AU","CA","US","AE","SG","EU"],"availableLanguage":["English","Sinhala"]},{"@type":"ContactPoint","telephone":"+94-71-423-6429","contactType":"customer service","email":"ramyachandra@sltnet.lk","description":"Direct Mobile & WhatsApp Coordination for Local & Overseas Clients (IST / UTC+5:30)","areaServed":["LK","GB","AU","CA","US","AE","SG","EU"],"availableLanguage":["English","Sinhala"]}],"department":[{"@type":"LegalService","@id":"https://ramyachandrachambers.com/#matara-fort-office","name":"Ramyachandra Gunasekera Attorney At Law — Matara Fort Head Office","alternateName":"Ramyachandra Gunasekera Chambers (Matara Fort)","url":"https://ramyachandrachambers.com/","telephone":"+94-41-223-9429","email":"ramyachandra@sltnet.lk","image":"https://ramyachandrachambers.com/images/og-preview.png","address":{"@type":"PostalAddress","streetAddress":"No. 33, Sri Dharmarama Mawatha, Court Rd, Fort","addressLocality":"Matara","addressRegion":"Southern Province","postalCode":"81000","addressCountry":"LK"},"geo":{"@type":"GeoCoordinates","latitude":5.9449,"longitude":80.5438},"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday"],"opens":"08:00","closes":"17:00"}],"amenityFeature":[{"@type":"LocationFeatureSpecification","name":"Wheelchair accessible entrance, parking and seating","value":true},{"@type":"LocationFeatureSpecification","name":"Free on-site and street parking","value":true},{"@type":"LocationFeatureSpecification","name":"Online and onsite consultations","value":true}],"availableLanguage":["English","Sinhala"]},{"@type":"LegalService","@id":"https://ramyachandrachambers.com/#kamburugamuwa-branch","name":"Ramyachandra Gunasekera Attorney At Law — Kamburugamuwa Branch","alternateName":"Ramyachandra Gunasekera Chambers (Kamburugamuwa)","url":"https://ramyachandrachambers.com/","telephone":"+94-41-223-9429","email":"ramyachandra@sltnet.lk","image":"https://ramyachandrachambers.com/images/og-preview.png","address":{"@type":"PostalAddress","streetAddress":"Kamburugamuwa - Labima Rd","addressLocality":"Kamburugamuwa","addressRegion":"Southern Province","postalCode":"81750","addressCountry":"LK"},"geo":{"@type":"GeoCoordinates","latitude":5.96726,"longitude":80.49786},"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],"opens":"08:00","closes":"17:00"}],"amenityFeature":[{"@type":"LocationFeatureSpecification","name":"Online appointments","value":true},{"@type":"LocationFeatureSpecification","name":"Onsite services","value":true},{"@type":"LocationFeatureSpecification","name":"Free on-site and street parking","value":true}],"availableLanguage":["English","Sinhala"]}],"hasCredential":[{"@type":"EducationalOccupationalCredential","credentialCategory":"Professional Admission","name":"Enrolled Attorney-at-Law of the Supreme Court of Sri Lanka (Enrolled 1988)","recognizedBy":{"@type":"Organization","name":"Supreme Court of Sri Lanka"}},{"@type":"EducationalOccupationalCredential","credentialCategory":"Statutory Warrant","name":"Bilingual Notary Public (English & Sinhala) — Matara Judicial Zone","recognizedBy":{"@type":"Organization","name":"Registrar General's Department, Sri Lanka"}},{"@type":"EducationalOccupationalCredential","credentialCategory":"Statutory Registration","name":"Registered Company Secretary — Registration No. RCS1000052","recognizedBy":{"@type":"Organization","name":"Department of the Registrar of Companies, Sri Lanka"}}],"areaServed":[{"@type":"City","name":"Matara"},{"@type":"AdministrativeArea","name":"Southern Province"},{"@type":"Country","name":"Sri Lanka"}],"availableLanguage":["English","Sinhala"],"sameAs":["https://www.linkedin.com/company/ramyachandrachambers","https://www.srilankabarlaw.org/member/ramyachandra-gunasekera","https://maps.google.com/?cid=126488349202","https://www.google.com/maps/search/?api=1&query=WGVW%2BJ3%20Matara%2C%20Sri%20Lanka","https://www.google.com/maps/search/?api=1&query=XF8W%2BRPQ%20Kamburugamuwa%2C%20Sri%20Lanka"],"potentialAction":[{"@type":"CommunicateAction","name":"Call Ramyachandra Gunasekera Chambers","target":{"@type":"EntryPoint","urlTemplate":"tel:+94412239429","actionPlatform":["https://schema.org/DesktopWebPlatform","https://schema.org/MobileWebPlatform"]}},{"@type":"CommunicateAction","name":"WhatsApp Consultation Coordination","target":{"@type":"EntryPoint","urlTemplate":"https://wa.me/94714236429","actionPlatform":["https://schema.org/DesktopWebPlatform","https://schema.org/MobileWebPlatform"]}},{"@type":"CommunicateAction","name":"Email Chambers","target":{"@type":"EntryPoint","urlTemplate":"mailto:ramyachandra@sltnet.lk"}},{"@type":"ScheduleAction","name":"Schedule Legal, Notarial or Corporate Secretarial Consultation","target":{"@type":"EntryPoint","urlTemplate":"https://ramyachandrachambers.com/#contact","actionPlatform":["https://schema.org/DesktopWebPlatform","https://schema.org/MobileWebPlatform"]}}]},{"@type":"WebSite","@id":"https://ramyachandrachambers.com/#website","url":"https://ramyachandrachambers.com/","name":"Ramyachandra Gunasekera Chambers","description":"Established legal counsel (1988), court litigation, notarial conveyancing, and company secretarial practice in Sri Lanka.","inLanguage":["en-LK","si-LK"],"publisher":{"@id":"https://ramyachandrachambers.com/#organization"},"potentialAction":{"@type":"SearchAction","target":"https://ramyachandrachambers.com/faq.html?q={search_term_string}","query-input":"required name=search_term_string"}},{"@type":"WebPage","@id":"https://ramyachandrachambers.com/sri-lanka-stamp-duty-calculator.html#webpage","url":"https://ramyachandrachambers.com/sri-lanka-stamp-duty-calculator.html","name":"Sri Lanka Stamp Duty & CGT Calculator | RG Chambers","description":"Calculate 2026 Sri Lanka Stamp Duty for Transfer, Gift, Lease, and Mortgage deeds plus 15% Capital Gains Tax (CGT) instantly with statutory rate tables.","inLanguage":"en-LK","datePublished":"2026-12-10","dateModified":"2026-12-29","isPartOf":{"@id":"https://ramyachandrachambers.com/#website"},"about":{"@id":"https://ramyachandrachambers.com/#organization"},"author":{"@id":"https://ramyachandrachambers.com/#attorney-person"},"breadcrumb":{"@id":"https://ramyachandrachambers.com/sri-lanka-stamp-duty-calculator.html#breadcrumb"},"speakable":{"@type":"SpeakableSpecification","cssSelector":["h1",".aeo-answer-box"]}},{"@type":"BreadcrumbList","@id":"https://ramyachandrachambers.com/sri-lanka-stamp-duty-calculator.html#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://ramyachandrachambers.com/"},{"@type":"ListItem","position":2,"name":"Sri Lanka Stamp Duty & CGT Calculator","item":"https://ramyachandrachambers.com/sri-lanka-stamp-duty-calculator.html"}]},{"@type":"WebApplication","@id":"https://ramyachandrachambers.com/sri-lanka-stamp-duty-calculator.html#calculator","name":"Sri Lanka Stamp Duty & 2026 CGT Calculator","url":"https://ramyachandrachambers.com/sri-lanka-stamp-duty-calculator.html","applicationCategory":"FinanceApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript for live calculation; full statutory rate tables available in static HTML.","offers":{"@type":"Offer","price":"0","priceCurrency":"LKR"},"provider":{"@id":"https://ramyachandrachambers.com/#organization"},"author":{"@id":"https://ramyachandrachambers.com/#attorney-person"},"isPartOf":{"@id":"https://ramyachandrachambers.com/sri-lanka-stamp-duty-calculator.html#webpage"}},{"@type":"FAQPage","@id":"https://ramyachandrachambers.com/sri-lanka-stamp-duty-calculator.html#faq","inLanguage":"en-LK","isPartOf":{"@id":"https://ramyachandrachambers.com/sri-lanka-stamp-duty-calculator.html#webpage"},"mainEntity":[{"@type":"Question","name":"How is Stamp Duty calculated on a Deed of Transfer in Sri Lanka?","acceptedAnswer":{"@type":"Answer","text":"Stamp duty on a Sri Lankan Deed of Transfer (Sale) of immovable property is 3% on the first Rs. 100,000 of market value and 4% on the balance exceeding Rs. 100,000, payable to the relevant Provincial Revenue Department."}},{"@type":"Question","name":"What is the Stamp Duty rate on a Deed of Gift in Sri Lanka?","acceptedAnswer":{"@type":"Answer","text":"Stamp duty on a Sri Lankan Deed of Gift of immovable property is 3% on the first Rs. 50,000 of market value and 2% on the balance exceeding Rs. 50,000."}},{"@type":"Question","name":"What is the Stamp Duty rate on Lease and Rent Agreements in Sri Lanka?","acceptedAnswer":{"@type":"Answer","text":"Effective April 1, 2025, stamp duty on a Sri Lankan lease or hire agreement of immovable property is 2% of the total aggregate rent payable over the full lease term."}},{"@type":"Question","name":"What is the 2026 Capital Gains Tax (CGT) rate on property sales in Sri Lanka?","acceptedAnswer":{"@type":"Answer","text":"Under the Inland Revenue (Amendment) Act, No. 11 of 2026 (effective June 3, 2026), Capital Gains Tax on the realization of an investment asset in Sri Lanka is 15% for individuals and partnerships and 30% for companies, payable within 30 days after the end of the month of realization."}},{"@type":"Question","name":"When is a residential property exempt from Sri Lanka Capital Gains Tax (CGT)?","acceptedAnswer":{"@type":"Answer","text":"Under the Inland Revenue Act, No. 24 of 2017, a principal place of residence is exempt from Capital Gains Tax if the individual owned the property continuously for at least three years prior to disposal and lived in it for at least two of those three years."}}]}]}</script>
 <script id="rg-seasonal-gate">window.__rgIsSeasonalActive=function(d){var t=d?new Date(d):new Date(),s=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Colombo',year:'numeric',month:'2-digit',day:'2-digit'}).format(t);return s>='2026-12-18'&&s<='2027-01-05';};if(window.__rgIsSeasonalActive())document.documentElement.classList.add('rg-seasonal-active');</script></head>
 <body>
 <canvas id="frosted-glass-canvas" aria-hidden="true"></canvas>
@@ -94,10 +124,11 @@ main article{content-visibility:auto;contain-intrinsic-size:auto 950px}
 <nav id="main-nav" class="site-nav" aria-label="Main Navigation"><div class="nav-container"><a href="/" data-target="#home" data-page="index.html" class="logo" aria-label="RG Chambers - Home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:28px;height:28px;max-width:28px;fill:none;stroke:currentColor;color:#e2c275;flex-shrink:0;" aria-hidden="true"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg> RG CHAMBERS</a><button type="button" class="nav-mobile-toggle" id="nav-mobile-toggle" aria-expanded="false" aria-controls="rg-nav-links" aria-label="Open navigation menu"><span class="nav-toggle-bars" aria-hidden="true"><span></span><span></span><span></span></span></button><ul class="nav-links" id="rg-nav-links"><li><a href="/#home" class="nav-link">Home</a></li><li><a href="/#about" class="nav-link">About</a></li><li class="nav-dropdown"><button type="button" class="nav-link nav-dropdown-toggle" aria-expanded="false" aria-haspopup="true" aria-controls="nav-dd-services">Services <span aria-hidden="true">&#9662;</span></button><ul class="nav-dropdown-menu" id="nav-dd-services" role="menu"><li role="none"><a role="menuitem" href="/deed-lawyer-matara.html">Property Deeds &amp; Conveyancing</a></li><li role="none"><a role="menuitem" href="/notary-public-matara.html">Notary Public Services</a></li><li role="none"><a role="menuitem" href="/company-registration-matara.html">Company Registration (e-ROC)</a></li><li role="none"><a role="menuitem" href="/#services">All Chambers Services</a></li></ul></li><li><a href="/#practice-areas" class="nav-link">Practice Areas</a></li><li><a href="/#testimonials" class="nav-link">Clients Worldwide</a></li><li class="nav-dropdown"><button type="button" class="nav-link nav-dropdown-toggle active" aria-expanded="false" aria-haspopup="true" aria-controls="nav-dd-faq">FAQ <span aria-hidden="true">&#9662;</span></button><ul class="nav-dropdown-menu" id="nav-dd-faq" role="menu"><li role="none"><a role="menuitem" href="/faq.html">Frequently Asked Questions</a></li><li role="none"><a role="menuitem" href="/sri-lanka-stamp-duty-calculator.html" aria-current="page">Stamp Duty &amp; CGT Calculator</a></li><li role="none"><a role="menuitem" href="/bim-saviya-title-registration-sri-lanka.html">Bim Saviya Title Registration</a></li><li role="none"><a role="menuitem" href="/sri-lanka-lease-agreement-stamp-duty.html">Lease Agreements &amp; 2% Stamp Duty</a></li><li role="none"><a role="menuitem" href="/overseas-power-of-attorney-sri-lanka.html">Overseas Power of Attorney</a></li><li role="none"><a role="menuitem" href="/land-registry-title-search-sri-lanka.html">Land Title Search &amp; Pedigree</a></li><li role="none"><a role="menuitem" href="/company-registration-sri-lanka-beneficial-ownership.html">Company Registration &amp; BO Filing</a></li><li role="none"><a role="menuitem" href="/annual-return-form-15-eroc-sri-lanka.html">Annual Return (Form 15) &amp; BO 4</a></li><li role="none"><a role="menuitem" href="/land-partition-law-procedure-sri-lanka.html">Land Partition Law Guide</a></li><li role="none"><a role="menuitem" href="/foreign-investment-property-acquisition-sri-lanka.html">Foreign Property Acquisition</a></li><li role="none"><a role="menuitem" href="/last-will-testamentary-probate-sri-lanka.html">Last Will &amp; Probate Guide</a></li><li role="none"><a role="menuitem" href="/sinhala-legal-notary-guide-matara.html" lang="si">සිංහල නීති මාර්ගෝපදේශය (Sinhala)</a></li></ul></li><li><a href="/#contact" class="nav-link">Contact</a></li></ul></div></nav>
 <main id="main-content" role="main">
 <section style="padding:160px 5% 90px;min-height:70vh;display:flex;justify-content:center;align-items:flex-start;text-align:left;">
-<div class="glass-panel" style="max-width:1180px;width:100%;padding:clamp(1.75rem,4.5vw,3.5rem);position:relative;"><nav class="breadcrumb-trail" aria-label="Breadcrumb navigation">
-<a href="/">Home</a>
-<span class="breadcrumb-separator" aria-hidden="true">&rsaquo;</span>
-<span class="breadcrumb-current" aria-current="page">Sri Lanka Stamp Duty &amp; CGT Calculator</span>
+<div class="glass-panel" style="max-width:1180px;width:100%;padding:clamp(1.75rem,4.5vw,3.5rem);position:relative;"><nav class="breadcrumb-trail" aria-label="Breadcrumb">
+<ol class="breadcrumb-list">
+<li><a href="/">Home</a></li>
+<li><a href="/sri-lanka-stamp-duty-calculator.html" aria-current="page">Sri Lanka Stamp Duty &amp; CGT Calculator</a></li>
+</ol>
 </nav>
 <h1 style="color:var(--gold-primary);font-size:clamp(2.1rem,4.5vw,2.9rem);line-height:1.12;margin:1.25rem 0 .85rem;letter-spacing:-0.02em;">Sri Lanka Stamp Duty &amp; 2026 Capital Gains Tax Calculator</h1>
 <div class="editorial-callout aeo-answer-box" role="region" aria-label="Direct 2026 Stamp Duty and CGT Rate Summary" style="margin:1rem 0 1.5rem;">
@@ -112,6 +143,11 @@ main article{content-visibility:auto;contain-intrinsic-size:auto 950px}
 
 <section class="calc-panel" id="panel-sd" role="tabpanel" aria-labelledby="tab-sd">
 <h2 style="color:#fae3ad;font-size:1.45rem;margin:0 0 1rem;">Sri Lanka Property &amp; Notarial Stamp Duty Calculator</h2>
+<ol class="calc-steps" aria-label="Calculation progress">
+<li class="calc-step is-done" id="sd-step-1"><span class="calc-step-num" aria-hidden="true">1</span><span>Select Instrument</span></li>
+<li class="calc-step is-done" id="sd-step-2"><span class="calc-step-num" aria-hidden="true">2</span><span>Enter Value</span></li>
+<li class="calc-step" id="sd-step-3"><span class="calc-step-num" aria-hidden="true">3</span><span>Review &amp; Export</span></li>
+</ol>
 <form id="sd-form" novalidate>
 <div class="calc-grid">
 <div class="calc-field">
@@ -129,17 +165,53 @@ main article{content-visibility:auto;contain-intrinsic-size:auto 950px}
 <input id="sd-value" name="sd-value" type="number" min="0" step="1000" value="10000000" inputmode="numeric">
 </div>
 </div>
+<div class="calc-presets" id="sd-presets" role="group" aria-label="Quick property value presets">
+<p class="calc-presets-label">Quick Value Presets (LKR):</p>
+<div class="calc-chip-row">
+<button type="button" class="calc-chip" data-sd-preset="2500000" aria-pressed="false">Rs. 2.5M</button>
+<button type="button" class="calc-chip" data-sd-preset="5000000" aria-pressed="false">Rs. 5M</button>
+<button type="button" class="calc-chip" data-sd-preset="10000000" aria-pressed="true">Rs. 10M</button>
+<button type="button" class="calc-chip" data-sd-preset="25000000" aria-pressed="false">Rs. 25M</button>
+<button type="button" class="calc-chip" data-sd-preset="50000000" aria-pressed="false">Rs. 50M</button>
+<button type="button" class="calc-chip" data-sd-preset="100000000" aria-pressed="false">Rs. 100M</button>
+</div>
+</div>
 </form>
 <div class="calc-result" id="sd-result" aria-live="polite">
 <p class="calc-result-label">Estimated Stamp Duty Payable</p>
 <p class="calc-result-amount" id="sd-amount">Rs. 399,000</p>
 <p class="calc-result-breakdown" id="sd-breakdown">Band 1: 3% on first Rs. 100,000 = Rs. 3,000 + Band 2: 4% on balance Rs. 9,900,000 = Rs. 396,000.</p>
+<div class="calc-bars" aria-label="Visual cost composition">
+<p class="calc-bars-title">Visual Breakdown (Stamp Duty · 2026 CGT Context · Legal)</p>
+<div class="calc-bar-row">
+<div class="calc-bar-meta"><span>Statutory Stamp Duty</span><span class="calc-bar-val" id="sd-bar-duty-val">Rs. 399,000 (3.99%)</span></div>
+<div class="calc-bar-track"><span class="calc-bar-fill calc-bar-fill--duty" id="sd-bar-duty" style="transform:scaleX(0.35)"></span></div>
+</div>
+<div class="calc-bar-row">
+<div class="calc-bar-meta"><span>2026 CGT Estimator (Seller Reference)</span><span class="calc-bar-val" id="sd-bar-cgt-val">Rs. 750,000 (15% tab)</span></div>
+<div class="calc-bar-track"><span class="calc-bar-fill calc-bar-fill--cgt" id="sd-bar-cgt" style="transform:scaleX(0.65)"></span></div>
+</div>
+<div class="calc-bar-row">
+<div class="calc-bar-meta"><span>Notarial, Title Search &amp; Registration</span><span class="calc-bar-val" id="sd-bar-legal-val">Confirmed on Title Review</span></div>
+<div class="calc-bar-track"><span class="calc-bar-fill calc-bar-fill--legal" id="sd-bar-legal" style="transform:scaleX(0.22)"></span></div>
+</div>
+</div>
+<div class="calc-actions">
+<button type="button" class="calc-action-btn calc-action-btn--primary" id="sd-copy-btn">Copy Summary</button>
+<button type="button" class="calc-action-btn" id="sd-print-btn">Print Estimate</button>
+<span class="calc-copy-status" id="sd-copy-status" role="status" aria-live="polite"></span>
+</div>
 <p class="calc-result-note">Provincial Revenue Department valuations determine final payable stamp duty on deeds of transfer and gift. Payment is normally made prior to presentation at the District Land Registry.</p>
 </div>
 </section>
 
 <section class="calc-panel" id="panel-cgt" role="tabpanel" aria-labelledby="tab-cgt" hidden>
 <h2 style="color:#fae3ad;font-size:1.45rem;margin:0 0 1rem;">Sri Lanka 2026 Capital Gains Tax (CGT) Estimator</h2>
+<ol class="calc-steps" aria-label="CGT calculation progress">
+<li class="calc-step is-done" id="cgt-step-1"><span class="calc-step-num" aria-hidden="true">1</span><span>Enter Sale &amp; Base</span></li>
+<li class="calc-step is-done" id="cgt-step-2"><span class="calc-step-num" aria-hidden="true">2</span><span>Select Seller Rate</span></li>
+<li class="calc-step" id="cgt-step-3"><span class="calc-step-num" aria-hidden="true">3</span><span>Review &amp; Export</span></li>
+</ol>
 <form id="cgt-form" novalidate>
 <div class="calc-grid">
 <div class="calc-field">
@@ -162,6 +234,16 @@ main article{content-visibility:auto;contain-intrinsic-size:auto 950px}
 </select>
 </div>
 </div>
+<div class="calc-presets" role="group" aria-label="Quick sale value presets">
+<p class="calc-presets-label">Quick Sale Value Presets (LKR):</p>
+<div class="calc-chip-row">
+<button type="button" class="calc-chip" data-cgt-preset="10000000" aria-pressed="false">Rs. 10M</button>
+<button type="button" class="calc-chip" data-cgt-preset="15000000" aria-pressed="true">Rs. 15M</button>
+<button type="button" class="calc-chip" data-cgt-preset="25000000" aria-pressed="false">Rs. 25M</button>
+<button type="button" class="calc-chip" data-cgt-preset="50000000" aria-pressed="false">Rs. 50M</button>
+<button type="button" class="calc-chip" data-cgt-preset="100000000" aria-pressed="false">Rs. 100M</button>
+</div>
+</div>
 <label class="calc-check" for="cgt-residence">
 <input id="cgt-residence" name="cgt-residence" type="checkbox">
 <span>Principal Place of Residence Exemption (owned continuously for at least 3 years and lived in for at least 2 of those 3 years)</span>
@@ -171,6 +253,26 @@ main article{content-visibility:auto;contain-intrinsic-size:auto 950px}
 <p class="calc-result-label">Estimated Capital Gains Tax Payable</p>
 <p class="calc-result-amount" id="cgt-amount">Rs. 750,000</p>
 <p class="calc-result-breakdown" id="cgt-breakdown">Taxable Gain: Rs. 5,000,000 (Sale Rs. 15,000,000 &minus; Base Rs. 9,500,000 &minus; Allowable Costs Rs. 500,000) &times; 15%.</p>
+<div class="calc-bars" aria-label="Visual CGT breakdown">
+<p class="calc-bars-title">Visual Breakdown (2026 CGT · Buyer Transfer Stamp Duty · Legal)</p>
+<div class="calc-bar-row">
+<div class="calc-bar-meta"><span>2026 CGT Payable</span><span class="calc-bar-val" id="cgt-bar-tax-val">Rs. 750,000 (15% of gain)</span></div>
+<div class="calc-bar-track"><span class="calc-bar-fill calc-bar-fill--cgt" id="cgt-bar-tax" style="transform:scaleX(0.56)"></span></div>
+</div>
+<div class="calc-bar-row">
+<div class="calc-bar-meta"><span>Buyer Transfer Stamp Duty (at Sale Value)</span><span class="calc-bar-val" id="cgt-bar-duty-val">Rs. 599,000</span></div>
+<div class="calc-bar-track"><span class="calc-bar-fill calc-bar-fill--duty" id="cgt-bar-duty" style="transform:scaleX(0.44)"></span></div>
+</div>
+<div class="calc-bar-row">
+<div class="calc-bar-meta"><span>Notarial, Valuation &amp; IRD Filing Counsel</span><span class="calc-bar-val">Confirmed on Deed Review</span></div>
+<div class="calc-bar-track"><span class="calc-bar-fill calc-bar-fill--legal" id="cgt-bar-legal" style="transform:scaleX(0.22)"></span></div>
+</div>
+</div>
+<div class="calc-actions">
+<button type="button" class="calc-action-btn calc-action-btn--primary" id="cgt-copy-btn">Copy Summary</button>
+<button type="button" class="calc-action-btn" id="cgt-print-btn">Print Estimate</button>
+<span class="calc-copy-status" id="cgt-copy-status" role="status" aria-live="polite"></span>
+</div>
 <p class="calc-result-note"><strong>Statutory Filing Deadline:</strong> CGT return and payment must be submitted to the Inland Revenue Department within 30 days after the end of the month of realization. Provincial Revenue Department valuations determine final payable stamp duty, and Inland Revenue assessments govern final CGT liability.</p>
 </div>
 </section>
@@ -323,18 +425,77 @@ document.addEventListener('DOMContentLoaded',function(){
   }
   tabSd.addEventListener('click', () => setTab('sd'));
   tabCgt.addEventListener('click', () => setTab('cgt'));
+  [tabSd, tabCgt].forEach((tab, idx, arr) => {
+    tab.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === 'Home' || e.key === 'End') {
+        e.preventDefault();
+        const nextIdx = e.key === 'Home' ? 0 : e.key === 'End' ? arr.length - 1 : (idx + 1) % arr.length;
+        setTab(nextIdx === 0 ? 'sd' : 'cgt');
+        arr[nextIdx].focus();
+      }
+    });
+  });
 
   const sdType = document.getElementById('sd-type');
   const sdValue = document.getElementById('sd-value');
   const sdValueWrap = document.getElementById('sd-value-wrap');
   const sdValueLabel = document.getElementById('sd-value-label');
+  const sdPresets = document.getElementById('sd-presets');
   const sdAmount = document.getElementById('sd-amount');
   const sdBreakdown = document.getElementById('sd-breakdown');
+  const sdBarDuty = document.getElementById('sd-bar-duty');
+  const sdBarDutyVal = document.getElementById('sd-bar-duty-val');
+  const sdBarCgt = document.getElementById('sd-bar-cgt');
+  const sdBarCgtVal = document.getElementById('sd-bar-cgt-val');
+  const sdStep3 = document.getElementById('sd-step-3');
+  const sdPresetBtns = Array.prototype.slice.call(document.querySelectorAll('[data-sd-preset]'));
 
-  function calcStampDuty() {
+  const cgtSale = document.getElementById('cgt-sale');
+  const cgtBase = document.getElementById('cgt-base');
+  const cgtCosts = document.getElementById('cgt-costs');
+  const cgtSeller = document.getElementById('cgt-seller');
+  const cgtResidence = document.getElementById('cgt-residence');
+  const cgtAmount = document.getElementById('cgt-amount');
+  const cgtBreakdown = document.getElementById('cgt-breakdown');
+  const cgtBarTax = document.getElementById('cgt-bar-tax');
+  const cgtBarTaxVal = document.getElementById('cgt-bar-tax-val');
+  const cgtBarDuty = document.getElementById('cgt-bar-duty');
+  const cgtBarDutyVal = document.getElementById('cgt-bar-duty-val');
+  const cgtStep3 = document.getElementById('cgt-step-3');
+  const cgtPresetBtns = Array.prototype.slice.call(document.querySelectorAll('[data-cgt-preset]'));
+
+  let lastSdDuty = 399000;
+  let lastCgtTax = 750000;
+
+  function calcTransferDuty(v) {
+    return v <= 100000 ? v * 0.03 : 3000 + (v - 100000) * 0.04;
+  }
+
+  function syncBars() {
+    const sdTotal = Math.max(1, lastSdDuty + lastCgtTax);
+    if (sdBarDuty) sdBarDuty.style.transform = `scaleX(${Math.max(0.04, Math.min(1, lastSdDuty / sdTotal)).toFixed(3)})`;
+    if (sdBarCgt) sdBarCgt.style.transform = `scaleX(${Math.max(0.04, Math.min(1, lastCgtTax / sdTotal)).toFixed(3)})`;
+    if (sdBarCgtVal) sdBarCgtVal.textContent = cgtResidence.checked ? 'Rs. 0 (Exempt)' : `${fmt(lastCgtTax)} (${cgtSeller.value === 'company' ? '30%' : '15%'} tab)`;
+    const saleVal = Math.max(0, parseFloat(cgtSale.value) || 0);
+    const refTransferDuty = calcTransferDuty(saleVal);
+    const cgtTotal = Math.max(1, lastCgtTax + refTransferDuty);
+    if (cgtBarTax) cgtBarTax.style.transform = `scaleX(${lastCgtTax > 0 ? Math.max(0.04, Math.min(1, lastCgtTax / cgtTotal)).toFixed(3) : '0.02'})`;
+    if (cgtBarDuty) cgtBarDuty.style.transform = `scaleX(${refTransferDuty > 0 ? Math.max(0.04, Math.min(1, refTransferDuty / cgtTotal)).toFixed(3) : '0.02'})`;
+    if (cgtBarDutyVal) cgtBarDutyVal.textContent = fmt(refTransferDuty);
+  }
+
+  function syncPresetStates(btns, attr, currentVal) {
+    btns.forEach(b => {
+      b.setAttribute('aria-pressed', String(parseFloat(b.getAttribute(attr)) === currentVal));
+    });
+  }
+
+  function calcStampDuty(userTriggered) {
     const type = sdType.value;
     const val = Math.max(0, parseFloat(sdValue.value) || 0);
-    sdValueWrap.style.display = type === 'affidavit' ? 'none' : 'flex';
+    const isAff = type === 'affidavit';
+    sdValueWrap.style.display = isAff ? 'none' : 'flex';
+    if (sdPresets) sdPresets.style.display = isAff ? 'none' : 'block';
     if (type === 'lease') sdValueLabel.textContent = 'Total Aggregate Rent Over Full Lease Term (LKR)';
     else if (type === 'mortgage') sdValueLabel.textContent = 'Principal Mortgage Loan Amount (LKR)';
     else sdValueLabel.textContent = 'Property Market Value / Consideration (LKR)';
@@ -371,43 +532,152 @@ document.addEventListener('DOMContentLoaded',function(){
       duty = 50;
       text = 'Fixed statutory stamp duty of Rs. 50 per sworn affidavit.';
     }
+    lastSdDuty = duty;
     sdAmount.textContent = fmt(duty);
     sdBreakdown.textContent = text;
+    if (sdBarDutyVal) {
+      const pct = !isAff && val > 0 ? ` (${((duty / val) * 100).toFixed(2)}%)` : '';
+      sdBarDutyVal.textContent = fmt(duty) + pct;
+    }
+    syncPresetStates(sdPresetBtns, 'data-sd-preset', val);
+    if (userTriggered && sdStep3) sdStep3.classList.add('is-done');
+    syncBars();
   }
 
-  sdType.addEventListener('change', calcStampDuty);
-  sdValue.addEventListener('input', calcStampDuty);
-  document.getElementById('sd-form').addEventListener('submit', (e) => { e.preventDefault(); calcStampDuty(); });
+  sdType.addEventListener('change', () => calcStampDuty(true));
+  sdValue.addEventListener('input', () => calcStampDuty(true));
+  document.getElementById('sd-form').addEventListener('submit', (e) => { e.preventDefault(); calcStampDuty(true); });
+  sdPresetBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      sdValue.value = btn.getAttribute('data-sd-preset') || '10000000';
+      calcStampDuty(true);
+    });
+  });
 
-  const cgtSale = document.getElementById('cgt-sale');
-  const cgtBase = document.getElementById('cgt-base');
-  const cgtCosts = document.getElementById('cgt-costs');
-  const cgtSeller = document.getElementById('cgt-seller');
-  const cgtResidence = document.getElementById('cgt-residence');
-  const cgtAmount = document.getElementById('cgt-amount');
-  const cgtBreakdown = document.getElementById('cgt-breakdown');
-
-  function calcCgt() {
+  function calcCgt(userTriggered) {
     const sale = Math.max(0, parseFloat(cgtSale.value) || 0);
     const base = Math.max(0, parseFloat(cgtBase.value) || 0);
     const costs = Math.max(0, parseFloat(cgtCosts.value) || 0);
     const gain = Math.max(0, sale - base - costs);
     const rate = cgtSeller.value === 'company' ? 0.30 : 0.15;
+    syncPresetStates(cgtPresetBtns, 'data-cgt-preset', sale);
+    if (userTriggered && cgtStep3) cgtStep3.classList.add('is-done');
     if (cgtResidence.checked) {
+      lastCgtTax = 0;
       cgtAmount.textContent = 'Rs. 0';
       cgtBreakdown.textContent = `Principal Place of Residence Exemption applied (net gain ${fmt(gain)} is exempt under Inland Revenue Act, No. 24 of 2017).`;
+      if (cgtBarTaxVal) cgtBarTaxVal.textContent = 'Rs. 0 (Exempt)';
+      syncBars();
       return;
     }
     const tax = gain * rate;
+    lastCgtTax = tax;
     cgtAmount.textContent = fmt(tax);
     cgtBreakdown.textContent = `Taxable Gain: ${fmt(gain)} (Sale ${fmt(sale)} − Base ${fmt(base)} − Allowable Costs ${fmt(costs)}) × ${Math.round(rate * 100)}%.`;
+    if (cgtBarTaxVal) cgtBarTaxVal.textContent = `${fmt(tax)} (${Math.round(rate * 100)}% of gain)`;
+    syncBars();
   }
 
   [cgtSale, cgtBase, cgtCosts, cgtSeller, cgtResidence].forEach(el => {
-    el.addEventListener('input', calcCgt);
-    el.addEventListener('change', calcCgt);
+    el.addEventListener('input', () => calcCgt(true));
+    el.addEventListener('change', () => calcCgt(true));
   });
-  document.getElementById('cgt-form').addEventListener('submit', (e) => { e.preventDefault(); calcCgt(); });
+  document.getElementById('cgt-form').addEventListener('submit', (e) => { e.preventDefault(); calcCgt(true); });
+  cgtPresetBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      cgtSale.value = btn.getAttribute('data-cgt-preset') || '15000000';
+      calcCgt(true);
+    });
+  });
+
+  function copySummaryText(text, statusEl, stepEl) {
+    if (stepEl) stepEl.classList.add('is-done');
+    const done = () => {
+      if (statusEl) statusEl.textContent = 'Estimate summary copied to clipboard.';
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(() => {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (err) {}
+        document.body.removeChild(ta);
+        done();
+      });
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (err) {}
+      document.body.removeChild(ta);
+      done();
+    }
+  }
+
+  const sdCopyBtn = document.getElementById('sd-copy-btn');
+  const sdPrintBtn = document.getElementById('sd-print-btn');
+  const sdCopyStatus = document.getElementById('sd-copy-status');
+  if (sdCopyBtn) {
+    sdCopyBtn.addEventListener('click', () => {
+      const optLabel = sdType.options[sdType.selectedIndex] ? sdType.options[sdType.selectedIndex].text : sdType.value;
+      const summary = [
+        'Sri Lanka Stamp Duty Estimate — Ramyachandra Gunasekera Chambers',
+        'Instrument: ' + optLabel,
+        'Estimated Stamp Duty: ' + sdAmount.textContent,
+        'Breakdown: ' + sdBreakdown.textContent,
+        'Chambers Contact: +94 41 223 9429 | WhatsApp: +94 71 423 6429 | ramyachandra@sltnet.lk'
+      ].join('\n');
+      copySummaryText(summary, sdCopyStatus, sdStep3);
+    });
+  }
+  if (sdPrintBtn) sdPrintBtn.addEventListener('click', () => { if (sdStep3) sdStep3.classList.add('is-done'); window.print(); });
+
+  const cgtCopyBtn = document.getElementById('cgt-copy-btn');
+  const cgtPrintBtn = document.getElementById('cgt-print-btn');
+  const cgtCopyStatus = document.getElementById('cgt-copy-status');
+  if (cgtCopyBtn) {
+    cgtCopyBtn.addEventListener('click', () => {
+      const sellerLabel = cgtSeller.options[cgtSeller.selectedIndex] ? cgtSeller.options[cgtSeller.selectedIndex].text : cgtSeller.value;
+      const summary = [
+        'Sri Lanka 2026 Capital Gains Tax (CGT) Estimate — Ramyachandra Gunasekera Chambers',
+        'Seller Category: ' + sellerLabel,
+        'Estimated CGT Payable: ' + cgtAmount.textContent,
+        'Breakdown: ' + cgtBreakdown.textContent,
+        'Chambers Contact: +94 41 223 9429 | WhatsApp: +94 71 423 6429 | ramyachandra@sltnet.lk'
+      ].join('\n');
+      copySummaryText(summary, cgtCopyStatus, cgtStep3);
+    });
+  }
+  if (cgtPrintBtn) cgtPrintBtn.addEventListener('click', () => { if (cgtStep3) cgtStep3.classList.add('is-done'); window.print(); });
+
+  if (!document.getElementById('rg-thumb-dock') && document.body) {
+    const dock = document.createElement('nav');
+    dock.id = 'rg-thumb-dock';
+    dock.className = 'rg-thumb-dock';
+    dock.setAttribute('aria-label', 'Quick Contact');
+    dock.innerHTML =
+      '<a class="rg-thumb-dock__item" href="tel:+94412239429" aria-label="Call RG Chambers +94 41 223 9429">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>' +
+        '<span>Call</span>' +
+      '</a>' +
+      '<a class="rg-thumb-dock__item" href="https://wa.me/94714236429" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp RG Chambers +94 71 423 6429">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>' +
+        '<span>WhatsApp</span>' +
+      '</a>' +
+      '<a class="rg-thumb-dock__item rg-thumb-dock__item--primary" href="/sri-lanka-stamp-duty-calculator.html" aria-current="page" aria-label="Sri Lanka Stamp Duty and CGT Calculator">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="8.01" y2="10"/><line x1="12" y1="10" x2="12.01" y2="10"/><line x1="16" y1="10" x2="16.01" y2="10"/><line x1="8" y1="14" x2="8.01" y2="14"/><line x1="12" y1="14" x2="12.01" y2="14"/><line x1="16" y1="14" x2="16.01" y2="14"/><line x1="8" y1="18" x2="12" y2="18"/><line x1="16" y1="18" x2="16.01" y2="18"/></svg>' +
+        '<span>Calculator</span>' +
+      '</a>';
+    document.body.appendChild(dock);
+  }
 });
 </script>
   <script defer src="js/snow-ambient.min.js?v=20261226polish"></script>

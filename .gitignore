@@ -5,3 +5,8 @@ Thumbs.db
 scratch/
 
 .audit-tmp/
+
+# Internal SEO/GEO ops & playbooks (keep local)
+.antigravity-seo-ops/
+docs/
+legal_2027_ultimate_orchestrator.zsh

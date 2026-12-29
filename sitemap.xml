@@ -6,7 +6,7 @@
         http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">
   <url>
     <loc>https://ramyachandrachambers.com/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://ramyachandrachambers.com/"/>
+    <xhtml:link rel="alternate" hreflang="en-LK" href="https://ramyachandrachambers.com/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://ramyachandrachambers.com/"/>
     <lastmod>2026-12-29</lastmod>
     <changefreq>weekly</changefreq>
@@ -14,8 +14,8 @@
   </url>
   <url>
     <loc>https://ramyachandrachambers.com/faq.html</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://ramyachandrachambers.com/faq.html"/>
-    <xhtml:link rel="alternate" hreflang="si" href="https://ramyachandrachambers.com/sinhala-legal-notary-guide-matara.html"/>
+    <xhtml:link rel="alternate" hreflang="en-LK" href="https://ramyachandrachambers.com/faq.html"/>
+    <xhtml:link rel="alternate" hreflang="si-LK" href="https://ramyachandrachambers.com/sinhala-legal-notary-guide-matara.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://ramyachandrachambers.com/faq.html"/>
     <lastmod>2026-12-29</lastmod>
     <changefreq>weekly</changefreq>
@@ -23,7 +23,7 @@
   </url>
   <url>
     <loc>https://ramyachandrachambers.com/notary-public-matara.html</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://ramyachandrachambers.com/notary-public-matara.html"/>
+    <xhtml:link rel="alternate" hreflang="en-LK" href="https://ramyachandrachambers.com/notary-public-matara.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://ramyachandrachambers.com/notary-public-matara.html"/>
     <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
@@ -31,7 +31,7 @@
   </url>
   <url>
     <loc>https://ramyachandrachambers.com/deed-lawyer-matara.html</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://ramyachandrachambers.com/deed-lawyer-matara.html"/>
+    <xhtml:link rel="alternate" hreflang="en-LK" href="https://ramyachandrachambers.com/deed-lawyer-matara.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://ramyachandrachambers.com/deed-lawyer-matara.html"/>
     <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
@@ -39,7 +39,7 @@
   </url>
   <url>
     <loc>https://ramyachandrachambers.com/company-registration-matara.html</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://ramyachandrachambers.com/company-registration-matara.html"/>
+    <xhtml:link rel="alternate" hreflang="en-LK" href="https://ramyachandrachambers.com/company-registration-matara.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://ramyachandrachambers.com/company-registration-matara.html"/>
     <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
@@ -47,7 +47,7 @@
   </url>
   <url>
     <loc>https://ramyachandrachambers.com/overseas-power-of-attorney-sri-lanka.html</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://ramyachandrachambers.com/overseas-power-of-attorney-sri-lanka.html"/>
+    <xhtml:link rel="alternate" hreflang="en-LK" href="https://ramyachandrachambers.com/overseas-power-of-attorney-sri-lanka.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://ramyachandrachambers.com/overseas-power-of-attorney-sri-lanka.html"/>
     <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
@@ -55,7 +55,7 @@
   </url>
   <url>
     <loc>https://ramyachandrachambers.com/land-registry-title-search-sri-lanka.html</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://ramyachandrachambers.com/land-registry-title-search-sri-lanka.html"/>
+    <xhtml:link rel="alternate" hreflang="en-LK" href="https://ramyachandrachambers.com/land-registry-title-search-sri-lanka.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://ramyachandrachambers.com/land-registry-title-search-sri-lanka.html"/>
     <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
@@ -63,7 +63,7 @@
   </url>
   <url>
     <loc>https://ramyachandrachambers.com/company-registration-sri-lanka-beneficial-ownership.html</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://ramyachandrachambers.com/company-registration-sri-lanka-beneficial-ownership.html"/>
+    <xhtml:link rel="alternate" hreflang="en-LK" href="https://ramyachandrachambers.com/company-registration-sri-lanka-beneficial-ownership.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://ramyachandrachambers.com/company-registration-sri-lanka-beneficial-ownership.html"/>
     <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
@@ -71,7 +71,7 @@
   </url>
   <url>
     <loc>https://ramyachandrachambers.com/land-partition-law-procedure-sri-lanka.html</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://ramyachandrachambers.com/land-partition-law-procedure-sri-lanka.html"/>
+    <xhtml:link rel="alternate" hreflang="en-LK" href="https://ramyachandrachambers.com/land-partition-law-procedure-sri-lanka.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://ramyachandrachambers.com/land-partition-law-procedure-sri-lanka.html"/>
     <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
@@ -79,7 +79,7 @@
   </url>
   <url>
     <loc>https://ramyachandrachambers.com/foreign-investment-property-acquisition-sri-lanka.html</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://ramyachandrachambers.com/foreign-investment-property-acquisition-sri-lanka.html"/>
+    <xhtml:link rel="alternate" hreflang="en-LK" href="https://ramyachandrachambers.com/foreign-investment-property-acquisition-sri-lanka.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://ramyachandrachambers.com/foreign-investment-property-acquisition-sri-lanka.html"/>
     <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
@@ -87,7 +87,7 @@
   </url>
   <url>
     <loc>https://ramyachandrachambers.com/last-will-testamentary-probate-sri-lanka.html</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://ramyachandrachambers.com/last-will-testamentary-probate-sri-lanka.html"/>
+    <xhtml:link rel="alternate" hreflang="en-LK" href="https://ramyachandrachambers.com/last-will-testamentary-probate-sri-lanka.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://ramyachandrachambers.com/last-will-testamentary-probate-sri-lanka.html"/>
     <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
@@ -95,7 +95,7 @@
   </url>
   <url>
     <loc>https://ramyachandrachambers.com/sri-lanka-stamp-duty-calculator.html</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://ramyachandrachambers.com/sri-lanka-stamp-duty-calculator.html"/>
+    <xhtml:link rel="alternate" hreflang="en-LK" href="https://ramyachandrachambers.com/sri-lanka-stamp-duty-calculator.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://ramyachandrachambers.com/sri-lanka-stamp-duty-calculator.html"/>
     <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
@@ -103,7 +103,7 @@
   </url>
   <url>
     <loc>https://ramyachandrachambers.com/bim-saviya-title-registration-sri-lanka.html</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://ramyachandrachambers.com/bim-saviya-title-registration-sri-lanka.html"/>
+    <xhtml:link rel="alternate" hreflang="en-LK" href="https://ramyachandrachambers.com/bim-saviya-title-registration-sri-lanka.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://ramyachandrachambers.com/bim-saviya-title-registration-sri-lanka.html"/>
     <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
@@ -111,7 +111,7 @@
   </url>
   <url>
     <loc>https://ramyachandrachambers.com/sri-lanka-lease-agreement-stamp-duty.html</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://ramyachandrachambers.com/sri-lanka-lease-agreement-stamp-duty.html"/>
+    <xhtml:link rel="alternate" hreflang="en-LK" href="https://ramyachandrachambers.com/sri-lanka-lease-agreement-stamp-duty.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://ramyachandrachambers.com/sri-lanka-lease-agreement-stamp-duty.html"/>
     <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
@@ -119,8 +119,8 @@
   </url>
   <url>
     <loc>https://ramyachandrachambers.com/sinhala-legal-notary-guide-matara.html</loc>
-    <xhtml:link rel="alternate" hreflang="si" href="https://ramyachandrachambers.com/sinhala-legal-notary-guide-matara.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://ramyachandrachambers.com/faq.html"/>
+    <xhtml:link rel="alternate" hreflang="si-LK" href="https://ramyachandrachambers.com/sinhala-legal-notary-guide-matara.html"/>
+    <xhtml:link rel="alternate" hreflang="en-LK" href="https://ramyachandrachambers.com/faq.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://ramyachandrachambers.com/faq.html"/>
     <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
@@ -128,7 +128,7 @@
   </url>
   <url>
     <loc>https://ramyachandrachambers.com/privacy-policy.html</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://ramyachandrachambers.com/privacy-policy.html"/>
+    <xhtml:link rel="alternate" hreflang="en-LK" href="https://ramyachandrachambers.com/privacy-policy.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://ramyachandrachambers.com/privacy-policy.html"/>
     <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
@@ -136,7 +136,7 @@
   </url>
   <url>
     <loc>https://ramyachandrachambers.com/terms-of-engagement.html</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://ramyachandrachambers.com/terms-of-engagement.html"/>
+    <xhtml:link rel="alternate" hreflang="en-LK" href="https://ramyachandrachambers.com/terms-of-engagement.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://ramyachandrachambers.com/terms-of-engagement.html"/>
     <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
@@ -144,7 +144,7 @@
   </url>
   <url>
     <loc>https://ramyachandrachambers.com/annual-return-form-15-eroc-sri-lanka.html</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://ramyachandrachambers.com/annual-return-form-15-eroc-sri-lanka.html"/>
+    <xhtml:link rel="alternate" hreflang="en-LK" href="https://ramyachandrachambers.com/annual-return-form-15-eroc-sri-lanka.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://ramyachandrachambers.com/annual-return-form-15-eroc-sri-lanka.html"/>
     <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>

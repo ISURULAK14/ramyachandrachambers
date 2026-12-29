@@ -1164,5 +1164,108 @@ document.addEventListener('DOMContentLoaded', () => {
                 closeDrawer();
             }
         }, { passive: true });
+
+        // 12. Hick's Law Progressive Disclosure: FAQ Expand-All / Collapse-All (Zero CLS)
+        (function initFaqExpandAll() {
+            // A. Custom .faq-card list (faq.html) — injected into existing .faq-status-bar
+            var faqList = document.getElementById('faq-list');
+            var statusBar = document.querySelector('.faq-status-bar');
+            if (faqList && statusBar && !document.getElementById('rg-faq-toggle-all')) {
+                var cards = Array.prototype.slice.call(faqList.querySelectorAll('.faq-card'));
+                if (cards.length > 1) {
+                    var toggleBtn = document.createElement('button');
+                    toggleBtn.type = 'button';
+                    toggleBtn.id = 'rg-faq-toggle-all';
+                    toggleBtn.className = 'rg-faq-toggle-all';
+                    toggleBtn.setAttribute('aria-expanded', 'false');
+                    toggleBtn.textContent = 'Expand All FAQs';
+                    statusBar.appendChild(toggleBtn);
+
+                    var syncFaqBtn = function() {
+                        var visible = cards.filter(function(c) { return c.style.display !== 'none'; });
+                        var allOpen = visible.length > 0 && visible.every(function(c) { return c.classList.contains('is-open'); });
+                        toggleBtn.setAttribute('aria-expanded', String(allOpen));
+                        toggleBtn.textContent = allOpen ? 'Collapse All FAQs' : 'Expand All FAQs';
+                    };
+
+                    toggleBtn.addEventListener('click', function() {
+                        var shouldOpen = toggleBtn.getAttribute('aria-expanded') !== 'true';
+                        cards.forEach(function(card) {
+                            if (card.style.display === 'none') return;
+                            var body = card.querySelector('.faq-body');
+                            var header = card.querySelector('.faq-header');
+                            if (!body || !header) return;
+                            card.classList.toggle('is-open', shouldOpen);
+                            header.setAttribute('aria-expanded', String(shouldOpen));
+                            body.style.maxHeight = shouldOpen ? (body.scrollHeight + 30) + 'px' : '0px';
+                        });
+                        syncFaqBtn();
+                    });
+
+                    faqList.addEventListener('click', function(e) {
+                        if (e.target && e.target.closest && e.target.closest('.faq-header')) {
+                            setTimeout(syncFaqBtn, 0);
+                        }
+                    });
+                }
+            }
+
+            // B. Native <details> accordion groups (2+ sibling <details> elements)
+            var seenParents = [];
+            document.querySelectorAll('details').forEach(function(d) {
+                var p = d.parentElement;
+                if (!p || seenParents.indexOf(p) !== -1) return;
+                seenParents.push(p);
+                var items = Array.prototype.slice.call(p.querySelectorAll(':scope > details'));
+                if (items.length < 2 || p.querySelector(':scope > .rg-faq-controls')) return;
+                var ctrl = document.createElement('div');
+                ctrl.className = 'rg-faq-controls';
+                var btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'rg-faq-toggle-all';
+                btn.setAttribute('aria-expanded', 'false');
+                btn.textContent = 'Expand All';
+                ctrl.appendChild(btn);
+                p.insertBefore(ctrl, items[0]);
+
+                var syncDetailsBtn = function() {
+                    var allOpen = items.every(function(it) { return it.open; });
+                    btn.setAttribute('aria-expanded', String(allOpen));
+                    btn.textContent = allOpen ? 'Collapse All' : 'Expand All';
+                };
+                btn.addEventListener('click', function() {
+                    var expand = btn.getAttribute('aria-expanded') !== 'true';
+                    items.forEach(function(it) { it.open = expand; });
+                    syncDetailsBtn();
+                });
+                p.addEventListener('toggle', function(ev) {
+                    if (ev.target && ev.target.tagName === 'DETAILS') syncDetailsBtn();
+                }, true);
+                syncDetailsBtn();
+            });
+        })();
+
+        // 13. Fitts's Law Mobile-Only Thumb-Zone Action Dock (position: fixed, Zero CLS, Locked Links)
+        (function initMobileThumbDock() {
+            if (document.getElementById('rg-thumb-dock') || !document.body) return;
+            var dock = document.createElement('nav');
+            dock.id = 'rg-thumb-dock';
+            dock.className = 'rg-thumb-dock';
+            dock.setAttribute('aria-label', 'Quick Contact');
+            dock.innerHTML =
+                '<a class="rg-thumb-dock__item" href="tel:+94412239429" aria-label="Call RG Chambers +94 41 223 9429">' +
+                    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>' +
+                    '<span>Call</span>' +
+                '</a>' +
+                '<a class="rg-thumb-dock__item" href="https://wa.me/94714236429" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp RG Chambers +94 71 423 6429">' +
+                    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>' +
+                    '<span>WhatsApp</span>' +
+                '</a>' +
+                '<a class="rg-thumb-dock__item rg-thumb-dock__item--primary" href="/sri-lanka-stamp-duty-calculator.html" aria-label="Open Sri Lanka Stamp Duty and CGT Calculator">' +
+                    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="8.01" y2="10"/><line x1="12" y1="10" x2="12.01" y2="10"/><line x1="16" y1="10" x2="16.01" y2="10"/><line x1="8" y1="14" x2="8.01" y2="14"/><line x1="12" y1="14" x2="12.01" y2="14"/><line x1="16" y1="14" x2="16.01" y2="14"/><line x1="8" y1="18" x2="12" y2="18"/><line x1="16" y1="18" x2="16.01" y2="18"/></svg>' +
+                    '<span>Calculator</span>' +
+                '</a>';
+            document.body.appendChild(dock);
+        })();
     });
 })();

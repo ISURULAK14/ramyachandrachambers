@@ -1,14 +1,15 @@
 # ========================================================
-# Cloudflare Pages / CDN Response Headers (2026 Standards)
+# Cloudflare Pages / CDN Response Headers (2027 A+ Standards)
 # ========================================================
 
 /*
-  Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
+  Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
   X-Content-Type-Options: nosniff
   X-Frame-Options: SAMEORIGIN
   Referrer-Policy: strict-origin-when-cross-origin
-  Permissions-Policy: camera=(), microphone=(), geolocation=(self)
-  Content-Security-Policy: default-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com https://www.googletagmanager.com; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com https://static.cloudflareinsights.com https://www.clarity.ms https://scripts.clarity.ms https://maps.googleapis.com https://maps.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https:; frame-src 'self' https://www.google.com https://maps.google.com https://*.google.com https://*.googleapis.com; connect-src 'self' https://api.indexnow.org https://www.bing.com https://www.google-analytics.com https://*.google-analytics.com https://region1.google-analytics.com https://www.googletagmanager.com https://cloudflareinsights.com https://*.clarity.ms https://c.bing.com https://*.googleapis.com https://maps.googleapis.com https://maps.gstatic.com https://*.google.com https://maps.google.com; object-src 'none'; base-uri 'self'; form-action 'self' mailto: tel: https:; frame-ancestors 'self' https://*.google.com https://*.googleapis.com;
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Cross-Origin-Opener-Policy: same-origin
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'inline-speculation-rules' https://www.googletagmanager.com https://www.google-analytics.com https://static.cloudflareinsights.com https://www.clarity.ms https://scripts.clarity.ms https://maps.googleapis.com https://maps.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https:; frame-src 'self' https://www.google.com https://maps.google.com https://*.google.com https://*.googleapis.com; connect-src 'self' https://api.indexnow.org https://www.bing.com https://www.google-analytics.com https://*.google-analytics.com https://region1.google-analytics.com https://www.googletagmanager.com https://cloudflareinsights.com https://*.clarity.ms https://c.bing.com https://*.googleapis.com https://maps.googleapis.com https://maps.gstatic.com https://*.google.com https://maps.google.com; object-src 'none'; base-uri 'self'; form-action 'self' mailto: tel: https:; frame-ancestors 'self'; upgrade-insecure-requests;
   Content-Language: en
   X-Robots-Tag: all
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
@@ -20,6 +21,9 @@
   Cache-Control: public, max-age=31536000, immutable
 
 /assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/images/*
   Cache-Control: public, max-age=31536000, immutable
 
 /photo.webp
@@ -94,6 +98,10 @@
 /.well-known/ai.txt
   Cache-Control: public, max-age=3600
   Content-Type: text/plain; charset=utf-8
+
+/.well-known/ai-catalog.json
+  Cache-Control: public, max-age=3600
+  Content-Type: application/json; charset=utf-8
 
 /ai.txt
   Cache-Control: public, max-age=3600
