@@ -1,6 +1,6 @@
-Contact: mailto:contact@ramyachandrachambers.com
+Contact: mailto:ramyachandra@sltnet.lk
 Contact: https://ramyachandrachambers.com/#contact
-Expires: 2027-12-31T23:59:59.000Z
+Expires: 2027-11-29T00:00:00.000Z
 Preferred-Languages: en, si
 Canonical: https://ramyachandrachambers.com/.well-known/security.txt
 Policy: https://ramyachandrachambers.com/privacy-policy.html
