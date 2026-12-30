@@ -94,7 +94,7 @@ html:root body header:is(.site-header,.header) nav.site-nav.drawer-open .nav-lin
   background: var(--jade-900) !important;
 }
 
-/* ---- Three.js canvases ---- */
+/* ---- Three.js canvases & non-interactive overlays ---- */
 #rcc-three-scroll-bg,
 #rcc-three-cursor {
   position: fixed;
@@ -106,8 +106,52 @@ html:root body header:is(.site-header,.header) nav.site-nav.drawer-open .nav-lin
 }
 #rcc-three-scroll-bg { z-index: 0; }
 #rcc-three-cursor { z-index: 99990; }
-html:root body > main,
-html:root body > footer { position: relative; z-index: 1; }
+
+.rg-preloader {
+  display: none !important;
+  pointer-events: none !important;
+  z-index: -1 !important;
+}
+#frosted-glass-canvas,
+#ambient-cosmos-canvas {
+  display: none !important;
+  pointer-events: none !important;
+}
+.global-ambient-system,
+.hero-ambient-lights,
+#rg-snow-canvas,
+.legal-modal-backdrop:not(.is-open) {
+  pointer-events: none !important;
+  animation: none !important;
+}
+
+html:root body > main {
+  position: relative;
+  z-index: 1;
+}
+html:root body .office-card a,
+html:root body .action-buttons a,
+html:root body .action-buttons .btn {
+  position: relative;
+  z-index: 10;
+  pointer-events: auto !important;
+  cursor: pointer !important;
+}
+html:root body footer,
+html:root body .site-footer {
+  position: relative !important;
+  z-index: 1000 !important;
+  pointer-events: auto !important;
+}
+html:root body footer a,
+html:root body footer button,
+html:root body .site-footer a,
+html:root body .site-footer button {
+  position: relative;
+  z-index: 1001 !important;
+  pointer-events: auto !important;
+  cursor: pointer !important;
+}
 
 /* ---- Jade surfaces & text (AA/AAA against #041c17 / #062c24) ---- */
 html:root body .glass-panel,
@@ -173,7 +217,6 @@ html:root body .site-footer a { color: var(--jade-300) !important; }
 /* Cross-document view transitions freeze/snapshot the page on navigation and abort noisily; disable. */
 @view-transition { navigation: none; }
 
-
 /* RCC_HEADER_FOOTER_CLICK_LOCK */
 .rg-preloader,
 .preloader,
@@ -182,8 +225,7 @@ html:root body .site-footer a { color: var(--jade-300) !important; }
   pointer-events: none !important;
 }
 header,
-.site-header,
-header nav {
+.site-header {
   position: fixed !important;
   top: 0 !important;
   left: 0 !important;
@@ -196,18 +238,10 @@ header button,
 footer,
 footer a,
 footer button {
-  position: relative !important;
   pointer-events: auto !important;
   cursor: pointer !important;
 }
-header a,
-header button {
-  z-index: 100001 !important;
-}
 footer {
+  position: relative !important;
   z-index: 50 !important;
-}
-footer a,
-footer button {
-  z-index: 51 !important;
 }
