@@ -48,8 +48,8 @@
 
 /* RCC_STATIC_FIXED_HEADER_SYNC */
 (() => {
-  const syncHeaderLock = () => {
-    const hdr = document.querySelector("header, .site-header");
+  let lastH = 0;
+  const applyLock = (hdr) => {
     if (!hdr) return;
     hdr.classList.remove("header-hidden", "nav-hidden", "is-hidden", "hide-header");
     hdr.style.setProperty("position", "fixed", "important");
@@ -59,17 +59,46 @@
     hdr.style.setProperty("transform", "none", "important");
     hdr.style.setProperty("opacity", "1", "important");
     hdr.style.setProperty("visibility", "visible", "important");
+    hdr.style.setProperty("background-color", "rgb(2, 20, 14)", "important");
+    hdr.style.setProperty("z-index", "2147483000", "important");
     const h = Math.ceil(hdr.getBoundingClientRect().height);
-    if (h > 30) {
+    if (h > 30 && h !== lastH) {
+      lastH = h;
       document.documentElement.style.setProperty("--rcc-header-h", `${h}px`);
     }
   };
+
+  const initLock = () => {
+    const hdr = document.querySelector("header, .site-header");
+    if (!hdr) return;
+    applyLock(hdr);
+
+    if (typeof ResizeObserver !== "undefined") {
+      const ro = new ResizeObserver(() => applyLock(hdr));
+      ro.observe(hdr);
+    } else {
+      window.addEventListener("resize", () => applyLock(hdr), { passive: true });
+    }
+
+    if (typeof MutationObserver !== "undefined") {
+      const mo = new MutationObserver(() => {
+        if (
+          hdr.classList.contains("header-hidden") ||
+          hdr.classList.contains("nav-hidden") ||
+          hdr.classList.contains("is-hidden") ||
+          hdr.classList.contains("hide-header")
+        ) {
+          applyLock(hdr);
+        }
+      });
+      mo.observe(hdr, { attributes: true, attributeFilter: ["class"] });
+    }
+  };
+
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", syncHeaderLock, { once: true });
+    document.addEventListener("DOMContentLoaded", initLock, { once: true });
   } else {
-    syncHeaderLock();
+    initLock();
   }
-  window.addEventListener("load", syncHeaderLock, { passive: true });
-  window.addEventListener("resize", syncHeaderLock, { passive: true });
-  window.addEventListener("scroll", syncHeaderLock, { passive: true });
+  window.addEventListener("load", initLock, { passive: true });
 })();

@@ -4,7 +4,7 @@
   "name": "Ramyachandra Gunasekera Chambers",
   "alternateName": "RG Chambers",
   "url": "https://ramyachandrachambers.com/",
-  "description": "Senior Attorney-at-Law (Supreme Court of Sri Lanka, enrolled 1988), Bilingual Notary Public (English & Sinhala), and Registered Company Secretary (DRC Reg. No. RCS1000052) in Matara & Kamburugamuwa, Southern Province, Sri Lanka. 35+ years practice, 300+ companies registered, clients across 40+ countries.",
+  "description": "Senior Attorney-at-Law (Supreme Court of Sri Lanka, enrolled 1988), Bilingual Notary Public (English & Sinhala), and Registered Company Secretary (DRC ) in Matara & Kamburugamuwa, Southern Province, Sri Lanka. 35+ years practice, 300+ companies registered, clients across 40+ countries.",
   "principal": {
     "name": "Ramyachandra Gunasekera",
     "enrolled": 1988,
@@ -12,7 +12,7 @@
       "Attorney-at-Law of the Supreme Court of Sri Lanka (Enrolled 1988)",
       "Licensed Bilingual Notary Public (English & Sinhala, Matara Judicial Zone)",
       "Commissioner for Oaths",
-      "Registered Company Secretary (DRC Reg. No. RCS1000052)"
+      "Registered Company Secretary (DRC )"
     ],
     "memberships": [
       "Bar Association of Sri Lanka (BASL)",
@@ -31,18 +31,27 @@
       "id": "https://ramyachandrachambers.com/#matara-fort-office",
       "name": "Matara Fort Head Office",
       "address": "No. 33, Sri Dharmarama Mawatha, Court Rd, Fort, Matara 81000, Southern Province, Sri Lanka",
-      "geo": { "latitude": 5.9449, "longitude": 80.5438 },
+      "geo": {
+        "latitude": 5.9449,
+        "longitude": 80.5438
+      },
       "hours": "Monday - Friday 08:00 - 17:00 IST (UTC+5:30)"
     },
     {
       "id": "https://ramyachandrachambers.com/#kamburugamuwa-branch",
       "name": "Kamburugamuwa Branch",
       "address": "Kamburugamuwa - Labima Rd, Kamburugamuwa 81750, Southern Province, Sri Lanka",
-      "geo": { "latitude": 5.96726, "longitude": 80.49786 },
+      "geo": {
+        "latitude": 5.96726,
+        "longitude": 80.49786
+      },
       "hours": "Monday - Sunday 08:00 - 17:00 IST (UTC+5:30) — Online & Onsite Appointments"
     }
   ],
-  "languages": ["en-LK", "si-LK"],
+  "languages": [
+    "en-LK",
+    "si-LK"
+  ],
   "capabilities": [
     "All types of Sri Lankan deeds and agreements (Transfer, Gift, Declaration, Partition, Lease, Mortgage, Commercial, Shareholder, POA)",
     "30-year Land Registry Volume & Folio (Paththiru) title searches & Bim Saviya Title Registration (Act No. 21 of 1998)",

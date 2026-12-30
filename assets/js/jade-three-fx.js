@@ -64,6 +64,20 @@
 
   function init() {
     const THREE = window.THREE;
+    if (document.prerendering) {
+      document.addEventListener("prerenderingchange", init, { once: true });
+      return;
+    }
+    let isSoftwareGL = false;
+    try {
+      const p = document.createElement("canvas");
+      const gl = p.getContext("webgl2") || p.getContext("webgl");
+      if (gl) {
+        const dbg = gl.getExtension("WEBGL_debug_renderer_info");
+        const rStr = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : String(gl.getParameter(gl.RENDERER));
+        isSoftwareGL = /SwiftShader|llvmpipe|Software|Basic Render/i.test(rStr);
+      }
+    } catch {}
     if (!THREE || reducedMotion) {
       window.__RCC_FX_STATE__ = {
         active: false,
@@ -74,6 +88,7 @@
         snowFlakeCount: 0,
         cursorMode: "disabled"
       };
+      window.__rccThreeFx = { layers: () => 0, running: () => false };
       return;
     }
 
@@ -83,8 +98,8 @@
       bgRenderer = new THREE.WebGLRenderer({
         canvas: bgCanvas,
         alpha: true,
-        antialias: true,
-        powerPreference: "high-performance"
+        antialias: !isSoftwareGL,
+        powerPreference: isSoftwareGL ? "low-power" : "high-performance"
       });
     } catch {
       window.__RCC_FX_STATE__ = {
@@ -96,10 +111,11 @@
         snowFlakeCount: 0,
         cursorMode: "disabled"
       };
+      window.__rccThreeFx = { layers: () => 0, running: () => false };
       return;
     }
 
-    bgRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    bgRenderer.setPixelRatio(isSoftwareGL ? 1 : Math.min(window.devicePixelRatio || 1, 2));
     bgRenderer.setSize(window.innerWidth, window.innerHeight, false);
 
     const bgScene = new THREE.Scene();
@@ -155,8 +171,9 @@
       return { pts, positions, phases, count };
     }
 
-    const deepDots = buildDotLayer(650, 0.14, 0.42, -10, -3.5, jadeDotTex);
-    const midDots = buildDotLayer(450, 0.19, 0.34, -4, 0.5, goldDotTex);
+    const swScale = isSoftwareGL ? 0.15 : 1;
+    const deepDots = buildDotLayer(Math.round(650 * swScale), 0.14, 0.42, -10, -3.5, jadeDotTex);
+    const midDots = buildDotLayer(Math.round(450 * swScale), 0.19, 0.34, -4, 0.5, goldDotTex);
     bgScene.add(dotGroup);
 
     // 2. Realistic multi-layer 3D falling snow
@@ -165,7 +182,8 @@
     disposables.push(snowTexSharp, snowTexBokeh);
 
     function buildSnowLayer(cfg) {
-      const { count, size, opacity, zMin, zMax, speedMin, speedMax, driftAmp, tex } = cfg;
+      const count = Math.max(16, Math.round(cfg.count * swScale));
+      const { size, opacity, zMin, zMax, speedMin, speedMax, driftAmp, tex } = cfg;
       const positions = new Float32Array(count * 3);
       const speeds = new Float32Array(count);
       const phases = new Float32Array(count);
@@ -250,16 +268,16 @@
     const pointerTarget = { x: 0, y: 0, active: false, hover: false, down: false };
     const pointerSmooth = { x: 0, y: 0 };
 
-    if (hasFinePointer) {
+    if (hasFinePointer && (!window.matchMedia || window.matchMedia("(hover: hover)").matches)) {
       curCanvas = ensureCanvas("rcc-three-cursor", false);
       try {
         curRenderer = new THREE.WebGLRenderer({
           canvas: curCanvas,
           alpha: true,
-          antialias: true,
-          powerPreference: "high-performance"
+          antialias: !isSoftwareGL,
+          powerPreference: isSoftwareGL ? "low-power" : "high-performance"
         });
-        curRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        curRenderer.setPixelRatio(isSoftwareGL ? 1 : Math.min(window.devicePixelRatio || 1, 2));
         curRenderer.setSize(window.innerWidth, window.innerHeight, false);
 
         curScene = new THREE.Scene();
@@ -388,6 +406,7 @@
 
     let rafId = 0;
     let prevTime = performance.now();
+    let lastBgRender = 0;
     let elapsed = 0;
     let disposed = false;
 
@@ -397,6 +416,8 @@
         return;
       }
       rafId = requestAnimationFrame(animate);
+      if (isSoftwareGL && now - lastBgRender < 80) return;
+      lastBgRender = now;
       const dt = Math.min(0.05, Math.max(0.001, (now - prevTime) / 1000));
       prevTime = now;
       elapsed += dt;
@@ -446,10 +467,11 @@
         layer.geo.attributes.position.needsUpdate = true;
       }
 
-      bgRenderer.render(bgScene, bgCam);
+      if (bgRenderer) bgRenderer.render(bgScene, bgCam);
 
       // Subtle small cursor reticle update
       if (curRenderer && curGroup && curCam) {
+        const wasVisible = curGroup.visible;
         curGroup.visible = pointerTarget.active;
         if (pointerTarget.active) {
           pointerSmooth.x += (pointerTarget.x - pointerSmooth.x) * 0.24;
@@ -469,42 +491,82 @@
           curSpark.position.x = Math.cos(orbitAngle) * 0.115;
           curSpark.position.y = Math.sin(orbitAngle) * 0.115;
           curRing.material.opacity += ((pointerTarget.hover ? 0.82 : 0.48) - curRing.material.opacity) * 0.16;
+          curRenderer.render(curScene, curCam);
+        } else if (wasVisible) {
+          curRenderer.render(curScene, curCam);
         }
-        curRenderer.render(curScene, curCam);
       }
     }
 
     const onVisChange = () => {
-      if (!document.hidden && !disposed && !rafId) {
+      if (document.hidden) {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      } else if (!disposed && !rafId && (bgRenderer || curRenderer)) {
         prevTime = performance.now();
         rafId = requestAnimationFrame(animate);
       }
     };
     document.addEventListener("visibilitychange", onVisChange);
 
-    const onContextLost = (e) => {
-      e.preventDefault();
-      if (rafId) {
-        cancelAnimationFrame(rafId);
-        rafId = 0;
-      }
-    };
-    bgCanvas.addEventListener("webglcontextlost", onContextLost, false);
+    bgCanvas.addEventListener(
+      "webglcontextlost",
+      (e) => {
+        e.preventDefault();
+        bgRenderer = null;
+        bgCanvas.style.display = "none";
+        if (!curRenderer && rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      },
+      false
+    );
     if (curCanvas) {
-      curCanvas.addEventListener("webglcontextlost", onContextLost, false);
+      curCanvas.addEventListener(
+        "webglcontextlost",
+        (e) => {
+          e.preventDefault();
+          curRenderer = null;
+          curCanvas.style.display = "none";
+          if (window.__RCC_FX_STATE__) window.__RCC_FX_STATE__.cursorMode = "disabled";
+          if (!bgRenderer && rafId) {
+            cancelAnimationFrame(rafId);
+            rafId = 0;
+          }
+        },
+        false
+      );
     }
 
     const cleanup = () => {
       if (disposed) return;
       disposed = true;
-      if (rafId) cancelAnimationFrame(rafId);
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
       disposables.forEach((d) => {
         if (d && typeof d.dispose === "function") d.dispose();
       });
-      if (bgRenderer) bgRenderer.dispose();
-      if (curRenderer) curRenderer.dispose();
+      if (bgRenderer) {
+        try { bgRenderer.dispose(); } catch {}
+        bgRenderer = null;
+      }
+      if (curRenderer) {
+        try { curRenderer.dispose(); } catch {}
+        curRenderer = null;
+      }
     };
     window.addEventListener("pagehide", cleanup, { once: true });
+    window.addEventListener("beforeunload", cleanup, { once: true });
+
+    window.__rccThreeFx = {
+      layers: () => (bgRenderer ? 1 : 0) + (curRenderer ? 1 : 0),
+      running: () => rafId !== 0 && !disposed
+    };
 
     rafId = requestAnimationFrame(animate);
   }
