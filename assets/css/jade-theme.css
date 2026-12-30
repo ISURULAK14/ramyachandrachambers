@@ -86,6 +86,10 @@ html:root body header:is(.site-header,.header) .nav-dropdown-toggle,
 html:root body .faq-category-btn {
   transition: transform .16s var(--ease-out), opacity .16s ease, box-shadow .2s ease !important;
 }
+/* Prevent pointer-focused toggle with aria-expanded="false" from pinning dropdown open via :focus-within */
+html:root body header:is(.site-header,.header) .nav-dropdown:not(.open):not(.is-open):not(:hover):not(:has(.nav-dropdown-menu :focus-visible)) .nav-dropdown-toggle[aria-expanded="false"]:not(:focus-visible) + .nav-dropdown-menu {
+  display: none !important;
+}
 /* mobile drawer is fixed below the header, still above page content */
 html:root body header:is(.site-header,.header) nav.site-nav.drawer-open .nav-links {
   z-index: 100000 !important;
