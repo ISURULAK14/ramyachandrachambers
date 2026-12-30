@@ -45,3 +45,31 @@
     { passive: true }
   );
 })();
+
+/* RCC_STATIC_FIXED_HEADER_SYNC */
+(() => {
+  const syncHeaderLock = () => {
+    const hdr = document.querySelector("header, .site-header");
+    if (!hdr) return;
+    hdr.classList.remove("header-hidden", "nav-hidden", "is-hidden", "hide-header");
+    hdr.style.setProperty("position", "fixed", "important");
+    hdr.style.setProperty("top", "0px", "important");
+    hdr.style.setProperty("left", "0px", "important");
+    hdr.style.setProperty("right", "0px", "important");
+    hdr.style.setProperty("transform", "none", "important");
+    hdr.style.setProperty("opacity", "1", "important");
+    hdr.style.setProperty("visibility", "visible", "important");
+    const h = Math.ceil(hdr.getBoundingClientRect().height);
+    if (h > 30) {
+      document.documentElement.style.setProperty("--rcc-header-h", `${h}px`);
+    }
+  };
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", syncHeaderLock, { once: true });
+  } else {
+    syncHeaderLock();
+  }
+  window.addEventListener("load", syncHeaderLock, { passive: true });
+  window.addEventListener("resize", syncHeaderLock, { passive: true });
+  window.addEventListener("scroll", syncHeaderLock, { passive: true });
+})();
