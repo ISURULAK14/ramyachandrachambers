@@ -1,381 +1,517 @@
-/* Jade Three.js FX: scroll-reactive wireframe background + 3D crystal cursor.
-   Requires local /assets/js/three.min.js (global THREE). CSP-safe: no eval, no external hosts. */
-(function () {
-  'use strict';
-  var THREE = window.THREE;
-  if (!THREE) return;
+(() => {
+  "use strict";
 
-  var bgCanvas = document.getElementById('rcc-three-scroll-bg');
-  var curCanvas = document.getElementById('rcc-three-cursor');
-  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var finePointer = window.matchMedia('(pointer: fine)').matches && window.matchMedia('(hover: hover)').matches;
-  var JADE = { deep: 0x0b4639, mid: 0x168a6e, light: 0x6ee7b7 };
+  if (window.__RCC_JADE_THREE_FX_INIT__) return;
+  window.__RCC_JADE_THREE_FX_INIT__ = true;
 
-  function detectSoftwareGL() {
-    try {
-      var probe = document.createElement('canvas');
-      var gl = probe.getContext('webgl2') || probe.getContext('webgl');
-      if (!gl) return false;
-      var dbg = gl.getExtension('WEBGL_debug_renderer_info');
-      var str = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : String(gl.getParameter(gl.RENDERER));
-      return /SwiftShader|llvmpipe|Software|Basic Render/i.test(str);
-    } catch (e) {
-      return false;
-    }
-  }
-  var isSoftware = detectSoftwareGL();
+  const reducedMotion =
+    window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const hasFinePointer =
+    window.matchMedia && window.matchMedia("(pointer: fine)").matches;
 
-  function makeRenderer(canvas, wantAA) {
-    try {
-      var r = new THREE.WebGLRenderer({
-        canvas: canvas,
-        alpha: true,
-        antialias: Boolean(wantAA && !isSoftware),
-        powerPreference: 'low-power',
-        depth: true,
-        stencil: false
-      });
-      r.setPixelRatio(isSoftware ? 1 : Math.min(window.devicePixelRatio || 1, 2));
-      r.setClearColor(0x000000, 0);
-      return r;
-    } catch (e) {
-      return null;
-    }
+  function createSoftDotTexture(innerRGBA, midRGBA) {
+    const size = 64;
+    const c = document.createElement("canvas");
+    c.width = size;
+    c.height = size;
+    const ctx = c.getContext("2d");
+    const r = size / 2;
+    const g = ctx.createRadialGradient(r, r, 0, r, r, r);
+    g.addColorStop(0.0, innerRGBA);
+    g.addColorStop(0.38, midRGBA);
+    g.addColorStop(1.0, "rgba(0,0,0,0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, size, size);
+    const tex = new window.THREE.CanvasTexture(c);
+    tex.needsUpdate = true;
+    return tex;
   }
 
-  var layers = [];
-  var rafId = 0;
-  var running = false;
+  function createSnowflakeTexture(softness) {
+    const size = 64;
+    const c = document.createElement("canvas");
+    c.width = size;
+    c.height = size;
+    const ctx = c.getContext("2d");
+    const r = size / 2;
+    const g = ctx.createRadialGradient(r, r, 0, r, r, r);
+    g.addColorStop(0.0, "rgba(255,255,255,0.96)");
+    g.addColorStop(softness, "rgba(232,248,244,0.58)");
+    g.addColorStop(0.78, "rgba(210,240,234,0.16)");
+    g.addColorStop(1.0, "rgba(255,255,255,0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, size, size);
+    const tex = new window.THREE.CanvasTexture(c);
+    tex.needsUpdate = true;
+    return tex;
+  }
 
-  /* ---------- scroll background ---------- */
-  function initBackground() {
-    if (!bgCanvas) return;
-    var renderer = makeRenderer(bgCanvas, false);
-    if (!renderer) return;
-    renderer.setPixelRatio(1);
-    var scene = new THREE.Scene();
-    var camera = new THREE.PerspectiveCamera(55, 1, 0.1, 100);
-    camera.position.z = 14;
-
-    var group = new THREE.Group();
-    scene.add(group);
-    var shapes = [
-      new THREE.IcosahedronGeometry(5.2, 1),
-      new THREE.OctahedronGeometry(3.4, 0),
-      new THREE.TorusKnotGeometry(2.2, 0.35, 72, 8)
-    ];
-    var colors = [JADE.deep, JADE.mid, JADE.light];
-    var meshes = shapes.map(function (g, i) {
-      var m = new THREE.LineSegments(
-        new THREE.WireframeGeometry(g),
-        new THREE.LineBasicMaterial({ color: colors[i], transparent: true, opacity: i === 0 ? 0.32 : 0.2 })
-      );
-      m.position.set([-6, 8, 0][i], [2, -3, -6][i], [-2, -4, -8][i]);
-      group.add(m);
-      return m;
-    });
-
-    var count = 180;
-    var pos = new Float32Array(count * 3);
-    for (var i = 0; i < count; i++) {
-      pos[i * 3] = (Math.random() - 0.5) * 50;
-      pos[i * 3 + 1] = (Math.random() - 0.5) * 36;
-      pos[i * 3 + 2] = -Math.random() * 30;
-    }
-    var pg = new THREE.BufferGeometry();
-    pg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    var points = new THREE.Points(
-      pg,
-      new THREE.PointsMaterial({ color: JADE.light, size: 0.07, transparent: true, opacity: 0.55, depthWrite: false })
-    );
-    scene.add(points);
-
-    var target = 0;
-    var current = 0;
-    function onScroll() {
-      var max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      target = (window.scrollY || 0) / max;
-    }
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-    current = target;
-
-    function resize() {
-      var w = window.innerWidth;
-      var h = window.innerHeight;
-      renderer.setSize(w, h, false);
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-    }
-    window.addEventListener('resize', resize, { passive: true });
-    resize();
-
-    var t = 0;
-    var acc = 0;
-    var interval = isSoftware ? 1 / 15 : 1 / 30;
-    layers.push({
-      canvas: bgCanvas,
-      renderer: renderer,
-      frame: function (dt) {
-        acc += dt;
-        if (acc < interval && dt > 0) return;
-        var step = acc || 0.016;
-        acc = 0;
-        current += (target - current) * Math.min(1, step * 4);
-        t += reduce ? 0 : step * 0.15;
-        group.rotation.y = current * Math.PI * 2 + t;
-        group.rotation.x = current * Math.PI * 0.8;
-        camera.position.y = -current * 6;
-        points.position.y = current * 8;
-        points.rotation.y = t * 0.4;
-        meshes.forEach(function (m, i) {
-          m.rotation.z = t * (i + 1) * 0.5;
-        });
-        renderer.render(scene, camera);
-      },
-      dispose: function () {
-        shapes.forEach(function (g) {
-          g.dispose();
-        });
-        meshes.forEach(function (m) {
-          m.geometry.dispose();
-          m.material.dispose();
-        });
-        pg.dispose();
-        points.material.dispose();
+  function ensureCanvas(id, prepend) {
+    let el = document.getElementById(id);
+    if (!el) {
+      el = document.createElement("canvas");
+      el.id = id;
+      el.setAttribute("aria-hidden", "true");
+      if (prepend) {
+        document.body.prepend(el);
+      } else {
+        document.body.appendChild(el);
       }
-    });
-  }
-
-  /* ---------- 3D cursor ---------- */
-  function initCursor() {
-    if (!curCanvas || !finePointer || reduce) return;
-    var renderer = makeRenderer(curCanvas, true);
-    if (!renderer) return;
-    renderer.autoClear = false;
-    var scene = new THREE.Scene();
-    var camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
-    camera.position.z = 20;
-    scene.add(new THREE.AmbientLight(0xffffff, 0.6));
-    var dl = new THREE.DirectionalLight(0xffffff, 1.4);
-    dl.position.set(3, 4, 6);
-    scene.add(dl);
-
-    var rig = new THREE.Group();
-    scene.add(rig);
-    var crystalGeo = new THREE.OctahedronGeometry(0.5, 0);
-    var crystal = new THREE.Mesh(
-      crystalGeo,
-      new THREE.MeshStandardMaterial({
-        color: JADE.mid,
-        emissive: JADE.deep,
-        metalness: 0.3,
-        roughness: 0.25,
-        flatShading: true
-      })
-    );
-    var edges = new THREE.LineSegments(
-      new THREE.EdgesGeometry(crystalGeo),
-      new THREE.LineBasicMaterial({ color: JADE.light })
-    );
-    crystal.add(edges);
-    var ringGeo = new THREE.TorusGeometry(0.85, 0.018, 8, 56);
-    var ring = new THREE.Mesh(
-      ringGeo,
-      new THREE.MeshBasicMaterial({ color: JADE.light, transparent: true, opacity: 0.8 })
-    );
-    ring.rotation.x = Math.PI / 2.4;
-    rig.add(crystal);
-    rig.add(ring);
-    rig.visible = false;
-
-    var tx = -1;
-    var ty = -1;
-    var cx = 0;
-    var cy = 0;
-    var seen = false;
-    var needsClear = false;
-    var prevBox = null;
-
-    window.addEventListener(
-      'pointermove',
-      function (e) {
-        if (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
-        tx = e.clientX;
-        ty = e.clientY;
-        if (!seen) {
-          seen = true;
-          cx = tx;
-          cy = ty;
-        }
-      },
-      { passive: true }
-    );
-    document.documentElement.addEventListener(
-      'pointerleave',
-      function () {
-        if (seen) needsClear = true;
-        seen = false;
-        rig.visible = false;
-      },
-      { passive: true }
-    );
-
-    var vw = window.innerWidth;
-    var vh = window.innerHeight;
-    function resize() {
-      vw = window.innerWidth;
-      vh = window.innerHeight;
-      renderer.setSize(vw, vh, false);
-      camera.aspect = vw / vh;
-      camera.updateProjectionMatrix();
-      prevBox = null;
     }
-    window.addEventListener('resize', resize, { passive: true });
-    resize();
-
-    var v = new THREE.Vector3();
-    function toWorld(px, py) {
-      var ndcX = (px / vw) * 2 - 1;
-      var ndcY = -(py / vh) * 2 + 1;
-      v.set(ndcX, ndcY, 0.5).unproject(camera);
-      var dir = v.sub(camera.position).normalize();
-      var dist = -camera.position.z / dir.z;
-      return camera.position.clone().add(dir.multiplyScalar(dist));
-    }
-
-    var t = 0;
-    var PAD = 96;
-    layers.push({
-      canvas: curCanvas,
-      renderer: renderer,
-      frame: function (dt) {
-        if (!seen) {
-          if (needsClear) {
-            renderer.setScissorTest(false);
-            renderer.clear(true, true, false);
-            needsClear = false;
-            prevBox = null;
-          }
-          return;
-        }
-        cx += (tx - cx) * Math.min(1, dt * 14);
-        cy += (ty - cy) * Math.min(1, dt * 14);
-        var p = toWorld(cx, cy);
-        rig.position.set(p.x, p.y, 0);
-        rig.visible = true;
-        t += dt;
-        crystal.rotation.y = t * 1.6;
-        crystal.rotation.x = t * 0.9;
-        ring.rotation.z = t * 1.2;
-
-        // Scissor-clear previous & current cursor bounds so we never rasterize unused full-screen pixels
-        renderer.setScissorTest(true);
-        var sx = Math.max(0, Math.floor(cx - PAD));
-        var sy = Math.max(0, Math.floor(vh - cy - PAD));
-        var sw = Math.min(vw - sx, PAD * 2);
-        var sh = Math.min(vh - sy, PAD * 2);
-        if (prevBox) {
-          renderer.setScissor(prevBox.x, prevBox.y, prevBox.w, prevBox.h);
-          renderer.clear(true, true, false);
-        }
-        if (sw > 0 && sh > 0) {
-          renderer.setScissor(sx, sy, sw, sh);
-          renderer.clear(true, true, false);
-          renderer.render(scene, camera);
-          prevBox = { x: sx, y: sy, w: sw, h: sh };
-        }
-      },
-      dispose: function () {
-        crystalGeo.dispose();
-        crystal.material.dispose();
-        edges.geometry.dispose();
-        edges.material.dispose();
-        ringGeo.dispose();
-        ring.material.dispose();
-      }
-    });
+    el.style.pointerEvents = "none";
+    return el;
   }
 
-  /* ---------- loop ---------- */
-  var last = 0;
-  function loop(now) {
-    if (!running) return;
-    var dt = Math.min(0.05, (now - last) / 1000 || 0.016);
-    last = now;
-    for (var i = 0; i < layers.length; i++) layers[i].frame(dt);
-    rafId = requestAnimationFrame(loop);
-  }
-  function start() {
-    if (running || document.hidden || !layers.length) return;
-    running = true;
-    last = performance.now();
-    rafId = requestAnimationFrame(loop);
-  }
-  function stop() {
-    running = false;
-    if (rafId) cancelAnimationFrame(rafId);
-    rafId = 0;
-  }
-  document.addEventListener('visibilitychange', function () {
-    if (document.hidden) stop();
-    else start();
-  });
-  function disposeAll() {
-    stop();
-    layers.forEach(function (l) {
-      try {
-        l.dispose();
-        l.renderer.dispose();
-        l.renderer.forceContextLoss();
-      } catch (e) {}
-    });
-    layers = [];
-  }
-  window.addEventListener('pagehide', disposeAll);
-  window.addEventListener('beforeunload', disposeAll);
-
-  function boot() {
-    if (document.prerendering) {
-      document.addEventListener('prerenderingchange', boot, { once: true });
+  function init() {
+    const THREE = window.THREE;
+    if (!THREE || reducedMotion) {
+      window.__RCC_FX_STATE__ = {
+        active: false,
+        reason: !THREE ? "NO_THREE" : "REDUCED_MOTION",
+        bigModelsRemoved: true,
+        bgMeshCount: 0,
+        bgDotCount: 0,
+        snowFlakeCount: 0,
+        cursorMode: "disabled"
+      };
       return;
     }
-    initBackground();
-    initCursor();
-    layers.slice().forEach(function (layer) {
-      layer.canvas.addEventListener(
-        'webglcontextlost',
-        function (e) {
-          e.preventDefault();
-          stop();
-          try {
-            layer.dispose();
-          } catch (err) {}
-          layers = layers.filter(function (l) {
-            return l !== layer;
-          });
-          layer.canvas.style.display = 'none';
-          if (layers.length) start();
-        },
-        false
-      );
-    });
-    window.__rccThreeFx = {
-      layers: function () {
-        return layers.length;
-      },
-      running: function () {
-        return running;
+
+    const bgCanvas = ensureCanvas("rcc-three-scroll-bg", true);
+    let bgRenderer = null;
+    try {
+      bgRenderer = new THREE.WebGLRenderer({
+        canvas: bgCanvas,
+        alpha: true,
+        antialias: true,
+        powerPreference: "high-performance"
+      });
+    } catch {
+      window.__RCC_FX_STATE__ = {
+        active: false,
+        reason: "WEBGL_UNAVAILABLE",
+        bigModelsRemoved: true,
+        bgMeshCount: 0,
+        bgDotCount: 0,
+        snowFlakeCount: 0,
+        cursorMode: "disabled"
+      };
+      return;
+    }
+
+    bgRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    bgRenderer.setSize(window.innerWidth, window.innerHeight, false);
+
+    const bgScene = new THREE.Scene();
+    const bgCam = new THREE.PerspectiveCamera(
+      50,
+      window.innerWidth / Math.max(1, window.innerHeight),
+      0.1,
+      100
+    );
+    bgCam.position.set(0, 0, 14);
+
+    const disposables = [];
+    const getViewBounds = () => {
+      const vFov = (bgCam.fov * Math.PI) / 180;
+      const h = 2 * Math.tan(vFov / 2) * bgCam.position.z;
+      const w = h * bgCam.aspect;
+      return { w, h };
+    };
+
+    let bounds = getViewBounds();
+
+    // 1. Dense multi-depth background ambient dots (zero big 3D models)
+    const dotGroup = new THREE.Group();
+    const jadeDotTex = createSoftDotTexture("rgba(110,231,183,0.95)", "rgba(22,138,110,0.45)");
+    const goldDotTex = createSoftDotTexture("rgba(226,204,142,0.90)", "rgba(201,169,98,0.35)");
+    disposables.push(jadeDotTex, goldDotTex);
+
+    function buildDotLayer(count, size, opacity, zMin, zMax, tex) {
+      const positions = new Float32Array(count * 3);
+      const phases = new Float32Array(count);
+      const spreadX = Math.max(26, bounds.w * 1.9);
+      const spreadY = Math.max(20, bounds.h * 2.1);
+      for (let i = 0; i < count; i++) {
+        positions[i * 3] = (Math.random() - 0.5) * spreadX;
+        positions[i * 3 + 1] = (Math.random() - 0.5) * spreadY;
+        positions[i * 3 + 2] = zMin + Math.random() * (zMax - zMin);
+        phases[i] = Math.random() * Math.PI * 2;
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+      const mat = new THREE.PointsMaterial({
+        map: tex,
+        size,
+        transparent: true,
+        opacity,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        sizeAttenuation: true
+      });
+      disposables.push(geo, mat);
+      const pts = new THREE.Points(geo, mat);
+      dotGroup.add(pts);
+      return { pts, positions, phases, count };
+    }
+
+    const deepDots = buildDotLayer(650, 0.14, 0.42, -10, -3.5, jadeDotTex);
+    const midDots = buildDotLayer(450, 0.19, 0.34, -4, 0.5, goldDotTex);
+    bgScene.add(dotGroup);
+
+    // 2. Realistic multi-layer 3D falling snow
+    const snowTexSharp = createSnowflakeTexture(0.32);
+    const snowTexBokeh = createSnowflakeTexture(0.48);
+    disposables.push(snowTexSharp, snowTexBokeh);
+
+    function buildSnowLayer(cfg) {
+      const { count, size, opacity, zMin, zMax, speedMin, speedMax, driftAmp, tex } = cfg;
+      const positions = new Float32Array(count * 3);
+      const speeds = new Float32Array(count);
+      const phases = new Float32Array(count);
+      const freqs = new Float32Array(count);
+      const amps = new Float32Array(count);
+
+      const halfW = Math.max(14, bounds.w * 0.95);
+      const halfH = Math.max(10, bounds.h * 0.95);
+
+      for (let i = 0; i < count; i++) {
+        positions[i * 3] = (Math.random() - 0.5) * halfW * 2;
+        positions[i * 3 + 1] = (Math.random() - 0.5) * halfH * 2;
+        positions[i * 3 + 2] = zMin + Math.random() * (zMax - zMin);
+        speeds[i] = speedMin + Math.random() * (speedMax - speedMin);
+        phases[i] = Math.random() * Math.PI * 2;
+        freqs[i] = 0.55 + Math.random() * 1.15;
+        amps[i] = driftAmp * (0.5 + Math.random() * 0.9);
+      }
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+      const mat = new THREE.PointsMaterial({
+        map: tex,
+        color: 0xf4fbf9,
+        size,
+        transparent: true,
+        opacity,
+        depthWrite: false,
+        blending: THREE.NormalBlending,
+        sizeAttenuation: true
+      });
+      disposables.push(geo, mat);
+      const pts = new THREE.Points(geo, mat);
+      bgScene.add(pts);
+      return { pts, geo, positions, speeds, phases, freqs, amps, count };
+    }
+
+    const snowLayers = [
+      buildSnowLayer({
+        count: 500,
+        size: 0.12,
+        opacity: 0.42,
+        zMin: -9,
+        zMax: -4,
+        speedMin: 0.42,
+        speedMax: 0.85,
+        driftAmp: 0.18,
+        tex: snowTexSharp
+      }),
+      buildSnowLayer({
+        count: 350,
+        size: 0.21,
+        opacity: 0.68,
+        zMin: -4,
+        zMax: 0.8,
+        speedMin: 0.78,
+        speedMax: 1.45,
+        driftAmp: 0.34,
+        tex: snowTexSharp
+      }),
+      buildSnowLayer({
+        count: 140,
+        size: 0.34,
+        opacity: 0.52,
+        zMin: 0.8,
+        zMax: 3.8,
+        speedMin: 1.15,
+        speedMax: 2.05,
+        driftAmp: 0.48,
+        tex: snowTexBokeh
+      })
+    ];
+
+    // 3. Subtle small cursor animation (desktop fine pointer only)
+    let curCanvas = null;
+    let curRenderer = null;
+    let curScene = null;
+    let curCam = null;
+    let curGroup = null;
+    let curRing = null;
+    let curSpark = null;
+    const pointerTarget = { x: 0, y: 0, active: false, hover: false, down: false };
+    const pointerSmooth = { x: 0, y: 0 };
+
+    if (hasFinePointer) {
+      curCanvas = ensureCanvas("rcc-three-cursor", false);
+      try {
+        curRenderer = new THREE.WebGLRenderer({
+          canvas: curCanvas,
+          alpha: true,
+          antialias: true,
+          powerPreference: "high-performance"
+        });
+        curRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        curRenderer.setSize(window.innerWidth, window.innerHeight, false);
+
+        curScene = new THREE.Scene();
+        curCam = new THREE.PerspectiveCamera(
+          45,
+          window.innerWidth / Math.max(1, window.innerHeight),
+          0.1,
+          50
+        );
+        curCam.position.z = 10;
+
+        curGroup = new THREE.Group();
+
+        const centerDotGeo = new THREE.CircleGeometry(0.028, 24);
+        const centerDotMat = new THREE.MeshBasicMaterial({
+          color: 0xd1fae5,
+          transparent: true,
+          opacity: 0.78
+        });
+        const centerDot = new THREE.Mesh(centerDotGeo, centerDotMat);
+
+        const ringGeo = new THREE.RingGeometry(0.072, 0.088, 36);
+        const ringMat = new THREE.MeshBasicMaterial({
+          color: 0x6ee7b7,
+          transparent: true,
+          opacity: 0.52,
+          side: THREE.DoubleSide
+        });
+        curRing = new THREE.Mesh(ringGeo, ringMat);
+
+        const sparkGeo = new THREE.CircleGeometry(0.014, 16);
+        const sparkMat = new THREE.MeshBasicMaterial({
+          color: 0xe6cf93,
+          transparent: true,
+          opacity: 0.72
+        });
+        curSpark = new THREE.Mesh(sparkGeo, sparkMat);
+        curSpark.position.set(0.115, 0, 0);
+
+        disposables.push(centerDotGeo, centerDotMat, ringGeo, ringMat, sparkGeo, sparkMat);
+        curGroup.add(centerDot, curRing, curSpark);
+        curGroup.visible = false;
+        curScene.add(curGroup);
+
+        window.addEventListener(
+          "pointermove",
+          (e) => {
+            pointerTarget.x = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
+            pointerTarget.y = -(e.clientY / Math.max(1, window.innerHeight)) * 2 + 1;
+            pointerTarget.active = true;
+            pointerTarget.hover = Boolean(
+              e.target && e.target.closest && e.target.closest("a, button, input, select, summary, [role='button']")
+            );
+          },
+          { passive: true }
+        );
+        window.addEventListener(
+          "pointerdown",
+          () => {
+            pointerTarget.down = true;
+          },
+          { passive: true }
+        );
+        window.addEventListener(
+          "pointerup",
+          () => {
+            pointerTarget.down = false;
+          },
+          { passive: true }
+        );
+        window.addEventListener(
+          "pointerleave",
+          () => {
+            pointerTarget.active = false;
+          },
+          { passive: true }
+        );
+      } catch {
+        curRenderer = null;
+      }
+    }
+
+    let targetScroll = 0;
+    let smoothScroll = 0;
+    let lastScrollY = window.scrollY || 0;
+    let scrollVelocity = 0;
+
+    const onScroll = () => {
+      const y = window.scrollY || 0;
+      scrollVelocity = Math.max(-40, Math.min(40, y - lastScrollY));
+      lastScrollY = y;
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      targetScroll = Math.min(1, Math.max(0, y / maxScroll));
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+
+    const onResize = () => {
+      const w = Math.max(1, window.innerWidth);
+      const h = Math.max(1, window.innerHeight);
+      bgCam.aspect = w / h;
+      bgCam.updateProjectionMatrix();
+      bgRenderer.setSize(w, h, false);
+      bounds = getViewBounds();
+      if (curRenderer && curCam) {
+        curCam.aspect = w / h;
+        curCam.updateProjectionMatrix();
+        curRenderer.setSize(w, h, false);
       }
     };
-    if (reduce) {
-      layers.forEach(function (l) {
-        l.frame(0);
-      });
-      return;
+    window.addEventListener("resize", onResize, { passive: true });
+
+    let bgMeshCount = 0;
+    bgScene.traverse((obj) => {
+      if (obj.isMesh) bgMeshCount += 1;
+    });
+
+    window.__RCC_FX_STATE__ = {
+      active: true,
+      bigModelsRemoved: bgMeshCount === 0,
+      bgMeshCount,
+      bgDotCount: deepDots.count + midDots.count,
+      snowFlakeCount: snowLayers.reduce((acc, l) => acc + l.count, 0),
+      cursorMode: curRenderer ? "subtle-small" : "disabled"
+    };
+
+    let rafId = 0;
+    let prevTime = performance.now();
+    let elapsed = 0;
+    let disposed = false;
+
+    function animate(now) {
+      if (disposed || document.hidden) {
+        rafId = 0;
+        return;
+      }
+      rafId = requestAnimationFrame(animate);
+      const dt = Math.min(0.05, Math.max(0.001, (now - prevTime) / 1000));
+      prevTime = now;
+      elapsed += dt;
+
+      smoothScroll += (targetScroll - smoothScroll) * 0.08;
+      scrollVelocity *= 0.88;
+
+      // Subtle scroll parallax + ambient float on background dots
+      dotGroup.position.y = smoothScroll * 3.2;
+      deepDots.pts.rotation.z = elapsed * 0.008 + smoothScroll * 0.14;
+      midDots.pts.rotation.z = -elapsed * 0.012 - smoothScroll * 0.22;
+      midDots.pts.position.x = Math.sin(elapsed * 0.18) * 0.35;
+
+      // Realistic snowfall physics with gentle wind gust + individual sway
+      const halfW = Math.max(14, bounds.w * 0.95);
+      const halfH = Math.max(10, bounds.h * 0.95);
+      const globalWind = Math.sin(elapsed * 0.24) * 0.28 + Math.cos(elapsed * 0.11) * 0.14;
+      const scrollBoost = scrollVelocity * 0.012;
+
+      for (let li = 0; li < snowLayers.length; li++) {
+        const layer = snowLayers[li];
+        const pos = layer.positions;
+        const spd = layer.speeds;
+        const phs = layer.phases;
+        const frq = layer.freqs;
+        const amp = layer.amps;
+
+        for (let i = 0; i < layer.count; i++) {
+          const i3 = i * 3;
+          const sway = Math.sin(elapsed * frq[i] + phs[i]) * amp[i];
+          pos[i3] += (globalWind + sway) * dt;
+          pos[i3 + 1] -= (spd[i] - scrollBoost) * dt;
+
+          if (pos[i3 + 1] < -halfH) {
+            pos[i3 + 1] = halfH;
+            pos[i3] = (Math.random() - 0.5) * halfW * 2;
+          } else if (pos[i3 + 1] > halfH) {
+            pos[i3 + 1] = -halfH;
+          }
+
+          if (pos[i3] > halfW) {
+            pos[i3] = -halfW;
+          } else if (pos[i3] < -halfW) {
+            pos[i3] = halfW;
+          }
+        }
+        layer.geo.attributes.position.needsUpdate = true;
+      }
+
+      bgRenderer.render(bgScene, bgCam);
+
+      // Subtle small cursor reticle update
+      if (curRenderer && curGroup && curCam) {
+        curGroup.visible = pointerTarget.active;
+        if (pointerTarget.active) {
+          pointerSmooth.x += (pointerTarget.x - pointerSmooth.x) * 0.24;
+          pointerSmooth.y += (pointerTarget.y - pointerSmooth.y) * 0.24;
+          const vFov = (curCam.fov * Math.PI) / 180;
+          const visH = 2 * Math.tan(vFov / 2) * curCam.position.z;
+          const visW = visH * curCam.aspect;
+          curGroup.position.x = pointerSmooth.x * (visW / 2);
+          curGroup.position.y = pointerSmooth.y * (visH / 2);
+
+          const targetScale = pointerTarget.down ? 0.82 : pointerTarget.hover ? 1.32 : 1.0;
+          curGroup.scale.x += (targetScale - curGroup.scale.x) * 0.2;
+          curGroup.scale.y = curGroup.scale.x;
+          curGroup.scale.z = 1;
+
+          const orbitAngle = elapsed * (pointerTarget.hover ? 3.0 : 1.45);
+          curSpark.position.x = Math.cos(orbitAngle) * 0.115;
+          curSpark.position.y = Math.sin(orbitAngle) * 0.115;
+          curRing.material.opacity += ((pointerTarget.hover ? 0.82 : 0.48) - curRing.material.opacity) * 0.16;
+        }
+        curRenderer.render(curScene, curCam);
+      }
     }
-    start();
+
+    const onVisChange = () => {
+      if (!document.hidden && !disposed && !rafId) {
+        prevTime = performance.now();
+        rafId = requestAnimationFrame(animate);
+      }
+    };
+    document.addEventListener("visibilitychange", onVisChange);
+
+    const onContextLost = (e) => {
+      e.preventDefault();
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+    bgCanvas.addEventListener("webglcontextlost", onContextLost, false);
+    if (curCanvas) {
+      curCanvas.addEventListener("webglcontextlost", onContextLost, false);
+    }
+
+    const cleanup = () => {
+      if (disposed) return;
+      disposed = true;
+      if (rafId) cancelAnimationFrame(rafId);
+      disposables.forEach((d) => {
+        if (d && typeof d.dispose === "function") d.dispose();
+      });
+      if (bgRenderer) bgRenderer.dispose();
+      if (curRenderer) curRenderer.dispose();
+    };
+    window.addEventListener("pagehide", cleanup, { once: true });
+
+    rafId = requestAnimationFrame(animate);
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
-  else boot();
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init, { once: true });
+  } else {
+    init();
+  }
 })();
