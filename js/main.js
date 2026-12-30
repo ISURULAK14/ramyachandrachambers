@@ -93,7 +93,7 @@ document.addEventListener('DOMContentLoaded', () => {
             link.classList.toggle('active', isMatch);
             if (isMatch && window.innerWidth <= 900) {
                 try {
-                    link.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+                    link.scrollIntoView({ behavior: 'auto', inline: 'center', block: 'nearest' });
                 } catch (err) {}
             }
         });
@@ -106,10 +106,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (href.startsWith('#')) {
                     const targetEl = document.querySelector(href);
                     if (targetEl) {
-                        e.preventDefault();
-                        const navHeight = cachedNavHeight || 70;
-                        const targetTop = Math.max(0, targetEl.offsetTop - navHeight + 2);
-                        window.scrollTo({ top: targetTop, behavior: 'smooth' });
+                        // Native anchor navigation; offset handled by CSS scroll-padding-top (no scroll-jacking).
                         setActiveNav(targetEl.id);
                     }
                 }
@@ -952,42 +949,6 @@ document.addEventListener('DOMContentLoaded', () => {
         window.addEventListener('hashchange', openFaqFromHash);
     }
 
-
-    // =========================================================================
-    // 10. Fine-Pointer Ambient Mouse Cursor Animation
-    // =========================================================================
-    (() => {
-        if (isBotOrAudit) return;
-        const field = document.querySelector('.cursor-pixel-field');
-        if (!field || window.matchMedia('(prefers-reduced-motion: reduce)').matches || !window.matchMedia('(pointer: fine)').matches) return;
-        
-        let x = -200, y = -200, raf = 0;
-        const render = () => {
-            field.style.transform = `translate3d(${x - 56}px, ${y - 56}px, 0)`;
-            raf = 0;
-        };
-        
-        window.addEventListener('pointermove', (event) => {
-            x = event.clientX;
-            y = event.clientY;
-            document.body.classList.add('pixel-cursor-ready');
-            if (!raf) raf = requestAnimationFrame(render);
-        }, { passive: true });
-        
-        window.addEventListener('pointerleave', () => {
-            document.body.classList.remove('pixel-cursor-ready');
-            if (raf) {
-                cancelAnimationFrame(raf);
-                raf = 0;
-            }
-        });
-        
-        document.addEventListener('visibilitychange', () => {
-            if (document.hidden) {
-                if (raf) { cancelAnimationFrame(raf); raf = 0; }
-            }
-        });
-    })();
 
     // 11. Deferred Iframe Loading (Performance & Zero TBT Penalty)
     const lazyIframes = [...document.querySelectorAll('iframe[data-src]')];

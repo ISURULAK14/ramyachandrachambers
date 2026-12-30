@@ -1,0 +1,213 @@
+/* Deep Jade theme + fixed header + scroll hygiene + Three.js canvas layers.
+   Palette: #041c17 #062c24 #0b4639 #0f5f4d #168a6e #6ee7b7 | ink #f4f7f5 | legal gold #c9a962 */
+:root {
+  --jade-950: #041c17;
+  --jade-900: #062c24;
+  --jade-800: #0b4639;
+  --jade-700: #0f5f4d;
+  --jade-500: #168a6e;
+  --jade-300: #6ee7b7;
+  --jade-ink: #f4f7f5;
+  --legal-gold: #c9a962;
+  --rcc-header-h: 76px;
+
+  /* remap legacy tokens used by existing stylesheets */
+  --bg-base: var(--jade-950);
+  --emerald-ink: var(--jade-900);
+  --emerald-ink-muted: var(--jade-800);
+  --text-primary: var(--jade-ink);
+  --text-secondary: #d3e2dc;
+  --text-muted: #b8cfc6;
+  --accent-main: var(--legal-gold);
+  --accent-light: #e6d3a1;
+  --cap-color: var(--legal-gold);
+  --focus-ring-color: var(--jade-300);
+  --grad-bg-eased: linear-gradient(155deg, #041c17 0%, #062c24 45%, #041c17 100%);
+  --grad-slab-eased: linear-gradient(135deg, rgba(11, 70, 57, .82) 0%, rgba(6, 44, 36, .9) 60%, rgba(4, 28, 23, .94) 100%);
+}
+
+/* ---- Scroll hygiene: no smooth-scroll overrides, overflow-x clip, native anchoring ---- */
+html:root {
+  scroll-behavior: auto !important;
+  overflow-x: clip !important;
+  scroll-padding-top: calc(var(--rcc-header-h) + 12px);
+  background-color: var(--jade-950) !important;
+}
+html:root body {
+  overflow-x: clip !important;
+  max-width: none !important;
+  background-color: var(--jade-950) !important;
+  background-image: none !important;
+  background-attachment: scroll !important;
+  color: var(--jade-ink) !important;
+  padding-top: var(--rcc-header-h) !important;
+}
+html:root main { padding-top: 0; }
+
+/* ---- Fixed, always-clickable header ---- */
+html:root body header:is(.site-header,.header) {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  right: auto !important;
+  z-index: 99999 !important;
+  pointer-events: auto !important;
+  transform: none !important;
+  margin: 0 !important;
+  background: rgba(6, 44, 36, .97) !important;
+  border-bottom: 1px solid rgba(201, 169, 98, .35) !important;
+  box-shadow: 0 6px 24px rgba(4, 28, 23, .55);
+}
+html:root body header:is(.site-header,.header) nav.site-nav,
+html:root body header:is(.site-header,.header) nav.site-nav.scrolled {
+  position: relative !important;
+  top: auto !important;
+  left: auto !important;
+  right: auto !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 64px !important;
+  max-height: none !important;
+  z-index: 100000 !important;
+  pointer-events: auto !important;
+  background: transparent !important;
+  border-bottom: 0 !important;
+  box-shadow: none !important;
+}
+html:root body header:is(.site-header,.header) a,
+html:root body header:is(.site-header,.header) button {
+  position: relative;
+  z-index: 100000 !important;
+  pointer-events: auto !important;
+}
+html:root body header:is(.site-header,.header) .nav-link,
+html:root body header:is(.site-header,.header) .nav-dropdown-toggle,
+html:root body .faq-category-btn {
+  transition: transform .16s var(--ease-out), opacity .16s ease, box-shadow .2s ease !important;
+}
+/* mobile drawer is fixed below the header, still above page content */
+html:root body header:is(.site-header,.header) nav.site-nav.drawer-open .nav-links {
+  z-index: 100000 !important;
+  pointer-events: auto !important;
+  top: var(--rcc-header-h) !important;
+  background: var(--jade-900) !important;
+}
+
+/* ---- Three.js canvases ---- */
+#rcc-three-scroll-bg,
+#rcc-three-cursor {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none !important;
+}
+#rcc-three-scroll-bg { z-index: 0; }
+#rcc-three-cursor { z-index: 99990; }
+html:root body > main,
+html:root body > footer { position: relative; z-index: 1; }
+
+/* ---- Jade surfaces & text (AA/AAA against #041c17 / #062c24) ---- */
+html:root body .glass-panel,
+html:root body section[style*="rgba(6,22,17"],
+html:root body section[style*="rgba(15,23,42"] {
+  background: rgba(6, 44, 36, .86) !important;
+  border-color: rgba(201, 169, 98, .3) !important;
+  color: var(--jade-ink) !important;
+}
+html:root body .btn-primary {
+  background: linear-gradient(135deg, var(--jade-700) 0%, var(--jade-800) 100%) !important;
+  color: var(--jade-ink) !important;
+  border: 1px solid rgba(201, 169, 98, .5) !important;
+}
+html:root body .reviewer-avatar {
+  background: linear-gradient(135deg, var(--jade-800) 0%, var(--jade-700) 100%) !important;
+  color: var(--jade-ink) !important;
+  border: 1px solid rgba(201, 169, 98, .45) !important;
+}
+html:root body .whatsapp-badge {
+  background: linear-gradient(135deg, var(--jade-700) 0%, var(--jade-800) 100%) !important;
+  color: var(--jade-ink) !important;
+  border: 1px solid rgba(110, 231, 183, .5) !important;
+  box-shadow: 0 4px 14px rgba(4, 28, 23, .45) !important;
+}
+html:root body .faq-category-btn.active,
+html:root body .faq-category-btn.is-active,
+html:root body .faq-category-btn:hover,
+html:root body .mobile-nav-link.active,
+html:root body .nav-links .nav-link.active,
+html:root body .nav-links .nav-dropdown-toggle.active {
+  background: linear-gradient(135deg, #e6d3a1 0%, var(--legal-gold) 100%) !important;
+  color: var(--jade-950) !important;
+  border-color: var(--legal-gold) !important;
+}
+html:root body table { background: rgba(4, 28, 23, .78) !important; color: var(--jade-ink) !important; }
+html:root body main a:not(.btn):not([class*="btn"]) { color: var(--jade-300); }
+html:root body main a[style*="#f2c879"],
+html:root body main a[style*="#f4d08a"] { color: #e6d3a1 !important; }
+html:root body main h2[style*="#f2c879"],
+html:root body main h2[style*="#f4d08a"],
+html:root body main h3[style*="#f2c879"],
+html:root body main th[style*="#f2c879"] { color: var(--legal-gold) !important; }
+html:root body main summary[style*="#fae8b4"] { color: var(--jade-ink) !important; }
+html:root body main p[style*="#cbd5e1"],
+html:root body main p[style*="#94a3b8"],
+html:root body main li { color: #d3e2dc !important; }
+html:root body .site-footer {
+  background: var(--jade-950) !important;
+  border-top: 1px solid rgba(201, 169, 98, .3) !important;
+  color: #d3e2dc !important;
+}
+html:root body .site-footer a { color: var(--jade-300) !important; }
+:focus-visible { outline: 2px solid var(--jade-300) !important; outline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  #rcc-three-cursor { display: none !important; }
+}
+@media (pointer: coarse), (hover: none) {
+  #rcc-three-cursor { display: none !important; }
+}
+
+/* Cross-document view transitions freeze/snapshot the page on navigation and abort noisily; disable. */
+@view-transition { navigation: none; }
+
+
+/* RCC_HEADER_FOOTER_CLICK_LOCK */
+.rg-preloader,
+.preloader,
+#rcc-three-scroll-bg,
+#rcc-three-cursor {
+  pointer-events: none !important;
+}
+header,
+.site-header,
+header nav {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  z-index: 99999 !important;
+  pointer-events: auto !important;
+}
+header a,
+header button,
+footer,
+footer a,
+footer button {
+  position: relative !important;
+  pointer-events: auto !important;
+  cursor: pointer !important;
+}
+header a,
+header button {
+  z-index: 100001 !important;
+}
+footer {
+  z-index: 50 !important;
+}
+footer a,
+footer button {
+  z-index: 51 !important;
+}
