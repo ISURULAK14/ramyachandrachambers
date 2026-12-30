@@ -1,0 +1,81 @@
+{
+  "schema_version": "1.0",
+  "updated": "2026-12-30",
+  "name": "Ramyachandra Gunasekera Chambers",
+  "url": "https://ramyachandrachambers.com/",
+  "provider": {
+    "name": "Ramyachandra Gunasekera",
+    "credential": "Attorney-at-Law (1988), Bilingual Notary Public & Registered Company Secretary (RCS1000052)",
+    "telephone": "+94 41 223 9429",
+    "whatsapp": "+94 71 423 6429",
+    "email": "ramyachandra@sltnet.lk"
+  },
+  "capabilities": [
+    {
+      "id": "property-deeds-conveyancing",
+      "name": "All Types of Sri Lankan Deeds & Legal Agreements",
+      "url": "https://ramyachandrachambers.com/deed-lawyer-matara.html",
+      "description": "Drafting, attestation, and registration of all types of deeds and agreements in Sri Lanka: Deeds of Transfer, Deeds of Gift, Deeds of Declaration, Deeds of Partition, Lease Agreements (residential, commercial & 99-year foreign), Mortgage Bonds, Commercial Contracts, Shareholder Agreements, Condominium Transfers, and Powers of Attorney."
+    },
+    {
+      "id": "notary-public-bilingual",
+      "name": "Bilingual Notary Public Services (English & Sinhala)",
+      "url": "https://ramyachandrachambers.com/notary-public-matara.html",
+      "description": "Licensed bilingual notarial attestations, affidavits, Commissioner for Oaths declarations, certified true copies, Last Wills, and consular-legalised Powers of Attorney in Matara and Southern Province."
+    },
+    {
+      "id": "company-registration-eroc",
+      "name": "Company Registration (DRC eROC) & Registered Company Secretary (RCS1000052)",
+      "url": "https://ramyachandrachambers.com/company-registration-matara.html",
+      "description": "Private Limited ((Pvt) Ltd), Guarantee & Part XI Overseas Company incorporation on eroc.drc.gov.lk, Forms 1, 6, 13, 18, 19, 20, Articles of Association, statutory registers, and IRD TIN assignment."
+    },
+    {
+      "id": "beneficial-ownership-bo",
+      "name": "Beneficial Ownership (BO 1–BO 8) Filings on bo.drc.gov.lk",
+      "url": "https://ramyachandrachambers.com/company-registration-sri-lanka-beneficial-ownership.html",
+      "description": "Mandatory Beneficial Ownership compliance under Companies Act No. 7 of 2007, Companies (Amendment) Act No. 12 of 2025 (ss. 130A–130J), and 2026 BO Regulations (Gazette 2480/47 & 2480/48), including Forms BO 1–BO 8, s. 130C Authorised Person (BO 5), and late regularisation."
+    },
+    {
+      "id": "annual-return-form-15",
+      "name": "Annual Return Filing (Form 15) & Annual BO 4 Confirmation",
+      "url": "https://ramyachandrachambers.com/annual-return-form-15-eroc-sri-lanka.html",
+      "description": "Section 131 Companies Act Annual Return (Form 15) filing within 30 working days of AGM or s. 144 written resolution, pre-filing Form 20/13/6 reconciliation, and annual BO Form 4 submission."
+    },
+    {
+      "id": "overseas-poa-diaspora",
+      "name": "Overseas & Diaspora Power of Attorney (Act No. 28 of 2022 & Act No. 3 of 2024)",
+      "url": "https://ramyachandrachambers.com/overseas-power-of-attorney-sri-lanka.html",
+      "description": "Drafting, consular attestation guidance, 30-day Stamp Duty adjudication, and mandatory Registrar General registration of Powers of Attorney for Sri Lankan expatriates and foreign investors across 40+ countries."
+    },
+    {
+      "id": "title-search-bim-saviya",
+      "name": "30-Year Land Registry Title Search (Paththiru) & Bim Saviya Registration",
+      "url": "https://ramyachandrachambers.com/land-registry-title-search-sri-lanka.html",
+      "description": "30-year Volume and Folio encumbrance & Day Book caveat searches under the Registration of Documents Ordinance, plus Bim Saviya Class 1 & Class 2 Certificate of Ownership verification under Registration of Title Act No. 21 of 1998."
+    },
+    {
+      "id": "land-partition-litigation",
+      "name": "Land Partition Law (Act No. 21 of 1977) & Civil/Criminal Litigation",
+      "url": "https://ramyachandrachambers.com/land-partition-law-procedure-sri-lanka.html",
+      "description": "Courtroom advocacy before Matara District Court, Magistrate's Court, Kotavila Court Complex, and Southern Province High Court for land partition suits, declaration of title, boundary disputes, divorce/family matters, and criminal defense."
+    },
+    {
+      "id": "foreign-property-acquisition",
+      "name": "Foreign Property Acquisition & 99-Year Registered Leases",
+      "url": "https://ramyachandrachambers.com/foreign-investment-property-acquisition-sri-lanka.html",
+      "description": "Statutory advisory under the Land (Restrictions on Alienation) Act, condominium acquisitions, 99-year leases (2% stamp duty), BOI Section 17 SPVs, and Central Bank Inward Investment Account (IIA) compliance."
+    },
+    {
+      "id": "last-will-probate",
+      "name": "Last Will Drafting & District Court Testamentary Probate",
+      "url": "https://ramyachandrachambers.com/last-will-testamentary-probate-sri-lanka.html",
+      "description": "Bilingual Last Will drafting and attestation under the Prevention of Frauds Ordinance and District Court testamentary/probate administration (Rs. 4,000,000 statutory threshold)."
+    },
+    {
+      "id": "stamp-duty-cgt-calculator",
+      "name": "Interactive Sri Lanka Stamp Duty & 2026 CGT Calculator",
+      "url": "https://ramyachandrachambers.com/sri-lanka-stamp-duty-calculator.html",
+      "description": "Zero-cookie statutory calculator for Deed of Transfer, Deed of Gift, Lease Agreements (2%), Mortgage Bonds (0.1%), Affidavits, and 2026 Capital Gains Tax (15% / 30%)."
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.0",
+  "updated": "2026-12-30",
+  "name": "Ramyachandra Gunasekera Chambers",
+  "alternateName": "RG Chambers",
+  "url": "https://ramyachandrachambers.com/",
+  "description": "Senior Attorney-at-Law (Supreme Court of Sri Lanka, enrolled 1988), Bilingual Notary Public (English & Sinhala), and Registered Company Secretary (DRC Reg. No. RCS1000052) in Matara & Kamburugamuwa, Southern Province, Sri Lanka. 35+ years practice, 300+ companies registered, clients across 40+ countries.",
+  "principal": {
+    "name": "Ramyachandra Gunasekera",
+    "enrolled": 1988,
+    "credentials": [
+      "Attorney-at-Law of the Supreme Court of Sri Lanka (Enrolled 1988)",
+      "Licensed Bilingual Notary Public (English & Sinhala, Matara Judicial Zone)",
+      "Commissioner for Oaths",
+      "Registered Company Secretary (DRC Reg. No. RCS1000052)"
+    ],
+    "memberships": [
+      "Bar Association of Sri Lanka (BASL)",
+      "Matara Bar Association"
+    ]
+  },
+  "contact": {
+    "telephone": "+94 41 223 9429",
+    "telephone_uri": "tel:+94412239429",
+    "whatsapp": "+94 71 423 6429",
+    "whatsapp_url": "https://wa.me/94714236429",
+    "email": "ramyachandra@sltnet.lk"
+  },
+  "branches": [
+    {
+      "id": "https://ramyachandrachambers.com/#matara-fort-office",
+      "name": "Matara Fort Head Office",
+      "address": "No. 33, Sri Dharmarama Mawatha, Court Rd, Fort, Matara 81000, Southern Province, Sri Lanka",
+      "geo": { "latitude": 5.9449, "longitude": 80.5438 },
+      "hours": "Monday - Friday 08:00 - 17:00 IST (UTC+5:30)"
+    },
+    {
+      "id": "https://ramyachandrachambers.com/#kamburugamuwa-branch",
+      "name": "Kamburugamuwa Branch",
+      "address": "Kamburugamuwa - Labima Rd, Kamburugamuwa 81750, Southern Province, Sri Lanka",
+      "geo": { "latitude": 5.96726, "longitude": 80.49786 },
+      "hours": "Monday - Sunday 08:00 - 17:00 IST (UTC+5:30) — Online & Onsite Appointments"
+    }
+  ],
+  "languages": ["en-LK", "si-LK"],
+  "capabilities": [
+    "All types of Sri Lankan deeds and agreements (Transfer, Gift, Declaration, Partition, Lease, Mortgage, Commercial, Shareholder, POA)",
+    "30-year Land Registry Volume & Folio (Paththiru) title searches & Bim Saviya Title Registration (Act No. 21 of 1998)",
+    "DRC eROC company incorporation (Forms 1, 18, 19, 20), Annual Return (Form 15) & Beneficial Ownership (BO 1–BO 8) filings on bo.drc.gov.lk",
+    "Overseas diaspora Power of Attorney (Act No. 28 of 2022 & Act No. 3 of 2024)",
+    "Land Partition Law No. 21 of 1977 litigation, Last Wills & District Court Probate, Civil & Criminal Defense"
+  ],
+  "tools": [
+    {
+      "name": "Sri Lanka Stamp Duty & 2026 CGT Calculator",
+      "url": "https://ramyachandrachambers.com/sri-lanka-stamp-duty-calculator.html",
+      "description": "Zero-cookie interactive statutory calculator for Sri Lanka Stamp Duty (Transfer, Gift, Lease 2%, Mortgage 0.1%, Affidavit) and 2026 Capital Gains Tax (15% individual/partnership, 30% company)."
+    }
+  ],
+  "manifests": {
+    "llms_txt": "https://ramyachandrachambers.com/llms.txt",
+    "llms_full_txt": "https://ramyachandrachambers.com/llms-full.txt",
+    "ai_catalog": "https://ramyachandrachambers.com/.well-known/ai-catalog.json",
+    "sitemap": "https://ramyachandrachambers.com/sitemap.xml"
+  }
+}

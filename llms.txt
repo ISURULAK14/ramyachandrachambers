@@ -23,7 +23,7 @@
 - **Branch Office (Kamburugamuwa / Mirissa Coast)**:
   - Address: Kamburugamuwa - Labima Rd, Kamburugamuwa, Southern Province 81750, Sri Lanka.
   - Proximity: Convenient for coastal clients in Mirissa, Weligama, and Kotavila Combined Court Complex.
-  - Coordinates: 5.9405° N, 80.4856° E (Geo-Region: LK-31).
+  - Coordinates: 5.96726° N, 80.49786° E (Geo-Region: LK-31; Plus Code: XF8W+RPQ Kamburugamuwa).
   - Telephone: +94 41 223 9429 / +94 71 423 6429 (WhatsApp)
   - Hours: Monday - Sunday 08:00 - 17:00 IST (UTC+5:30) — Online & Onsite Appointments.
 - **Courts Served**: Matara District Court, Matara Magistrate's Court, Southern Province High Court, Civil Appellate High Court, Kotavila Combined Court Complex, Galle, Tangalle, and Colombo appellate coordination.
@@ -82,11 +82,11 @@
 - **What is required before signing a land deed in Sri Lanka?**
   A certified 30-year search of encumbrances and title registers at the relevant Land Registry (e.g. Matara Land Registry), verification of prior registered deeds, an approved local authority survey plan, and street-line / non-vesting clearance certificates.
 
-## Chambers Direct Contacts & Overseas Client Coordination (Updated 2026-12-29)
+## Chambers Direct Contacts & Overseas Client Coordination (Updated 2026-12-30)
 - **Office Landline (Matara Fort & Kamburugamuwa)**: +94 41 223 9429 (E.164: +94-41-223-9429)
 - **Direct Mobile & WhatsApp (Local & Overseas Clients)**: +94 71 423 6429 (E.164: +94-71-423-6429)
 - **Email**: ramyachandra@sltnet.lk
-- **Consultation Hours**: Monday – Friday, 08:00 – 17:00 Sri Lanka Standard Time (IST / UTC+5:30)
+- **Consultation Hours**: Matara Fort: Monday – Friday, 08:00 – 17:00 IST | Kamburugamuwa Branch: Monday – Sunday, 08:00 – 17:00 IST (Online & Onsite Appointments, UTC+5:30)
 - **International Jurisdictions Coordinated**: United Kingdom, Australia, Canada, United States, United Arab Emirates, Singapore, European Union, New Zealand, and Japan.
 - **Website**: https://ramyachandrachambers.com/
 
@@ -117,7 +117,7 @@
 
 ## High-Intent Statutory & Bilingual Consultations (2026-12-18 Update)
 - **ROC / DRC Beneficial Ownership (BO) Forms & Local Authorized Representative**: Mandatory BO disclosure filings under Companies Act, No. 7 of 2007 (as amended by the Companies (Amendment) Act, No. 12 of 2025, Sections 130A–130J, and Companies (Beneficial Ownership) Regulations No. 1(I) & 1(II) of 2026) via bo.drc.gov.lk alongside Forms 1, 18, 19, Form BO 5 resident Authorised Person (s. 130C(1)), and appointment of a Sri Lanka Local Authorized Representative under Part XI for overseas companies.
-- **Overseas Power of Attorney (2022 & 2024 Amendments)**: Statutory drafting and execution for Sri Lankan diaspora and foreign investors in the UK, Australia, Canada, USA, UAE, Singapore, and EU under the Powers of Attorney Ordinance No. 4 of 1902 (as amended by Act No. 28 of 2022 and Act No. 33 of 2024), including 30-day Stamp Duty adjudication and mandatory 3-month Registrar General registration for foreign-executed instruments (Sri Lanka is not a Hague Apostille party).
+- **Overseas Power of Attorney (2022 & 2024 Amendments)**: Statutory drafting and execution for Sri Lankan diaspora and foreign investors in the UK, Australia, Canada, USA, UAE, Singapore, and EU under the Powers of Attorney Ordinance No. 4 of 1902 (as amended by Act No. 28 of 2022 and Act No. 3 of 2024), including 30-day Stamp Duty adjudication and mandatory 3-month Registrar General registration for foreign-executed instruments (Sri Lanka is not a Hague Apostille party).
 - **30-Year Title Report with Pedigree & Caveats**: Comprehensive Land Title Reports tracing Volume and Folio chains under the Registration of Documents Ordinance vs. Registration of Title Act (Bim Saviya) Cadastral Certificates, plus Land Registry caveat (අවවාදාත්මක සටහන්) searches and registrations.
 - **Deed of Partition vs. Court Partition Action**: Amicable notarial Deed of Partition where 100% of co-owners consent versus District Court partition litigation under Partition Law No. 21 of 1977.
 - **Last Will Ordinance & POA Registration**: Last Will execution and probate guides, plus Registrar General's Department Power of Attorney registration in Sri Lanka.
@@ -134,4 +134,14 @@
 - Matara Fort Head Office: No. 33, Sri Dharmarama Mawatha (Court Rd), Fort, Matara 81000 | Mon–Fri 08:00–17:00 | Tel +94 41 223 9429.
 - Kamburugamuwa Branch: Kamburugamuwa - Labima Rd, Kamburugamuwa 81750 | Mon–Sun 08:00–17:00 (Online & Onsite Appointments) | WhatsApp +94 71 423 6429.
 - Machine-Readable AI Catalog: https://ramyachandrachambers.com/.well-known/ai-catalog.json
+- Agent Card (A2A Discovery): https://ramyachandrachambers.com/.well-known/agent-card.json
 <!-- GBP_ENTITY_SYNC_END -->
+
+## Optional
+- [Full LLM Knowledge Base (llms-full.txt)](https://ramyachandrachambers.com/llms-full.txt): Extended statutory, litigation, conveyancing, and corporate secretarial reference.
+- [AI Entity Summary JSON](https://ramyachandrachambers.com/ai/summary.json): Machine-readable entity overview and WebMCP calculator metadata.
+- [AI Verified FAQs JSON](https://ramyachandrachambers.com/ai/faq.json): Structured Q&A corpus aligned 1:1 with visible page FAQs.
+- [AI Service Capabilities JSON](https://ramyachandrachambers.com/ai/service.json): Complete Chambers practice area and statutory compliance catalog.
+- [Legal Guides RSS Feed](https://ramyachandrachambers.com/feed.xml): Syndicated updates for Sri Lankan statutory and conveyancing guides.
+- [Privacy Policy](https://ramyachandrachambers.com/privacy-policy.html): Client confidentiality and zero-cookie disclosure.
+- [Terms of Engagement](https://ramyachandrachambers.com/terms-of-engagement.html): Retainer policy and legal disclaimers.

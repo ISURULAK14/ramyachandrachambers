@@ -1,0 +1,11 @@
+# ==============================================================================
+# 1-Hop 301 Canonical & Legacy Stub Redirect Map (Cloudflare Pages / Edge Parity)
+# Note: Mirror these rules in Cloudflare Dashboard -> Rules -> Redirect Rules
+# ==============================================================================
+
+https://www.ramyachandrachambers.com/* https://ramyachandrachambers.com/:splat 301
+/about.html /#about 301
+/contact.html /#contact 301
+/practice-areas.html /#practice-areas 301
+/services.html /#services 301
+/testimonials.html /#testimonials 301

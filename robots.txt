@@ -31,7 +31,7 @@ Allow: /
 User-agent: Applebot
 Allow: /
 
-# Frontier AI Search, Answer Engine & Large Language Model Crawlers
+# Frontier AI Search, Answer Engine & Large Language Model Crawlers (27 Verified Bots)
 User-agent: GPTBot
 Allow: /
 
@@ -65,6 +65,9 @@ Allow: /
 User-agent: Google-Extended
 Allow: /
 
+User-agent: Google-CloudVertexBot
+Allow: /
+
 User-agent: GoogleOther
 Allow: /
 
@@ -77,10 +80,34 @@ Allow: /
 User-agent: cohere-ai
 Allow: /
 
+User-agent: DuckAssistBot
+Allow: /
+
 User-agent: FacebookBot
 Allow: /
 
+User-agent: facebookexternalhit
+Allow: /
+
 User-agent: meta-externalagent
+Allow: /
+
+User-agent: Meta-ExternalFetcher
+Allow: /
+
+User-agent: AI2Bot
+Allow: /
+
+User-agent: AI2Bot-Dolma
+Allow: /
+
+User-agent: xAI-Bot
+Allow: /
+
+User-agent: PetalBot
+Allow: /
+
+User-agent: YouBot
 Allow: /
 
 User-agent: Diffbot
@@ -98,7 +125,7 @@ Allow: /
 Disallow: /admin/
 Disallow: /private/
 
-# Explicitly ensure styles, scripts, fonts, images, and AI manifests are renderable
+# Explicitly ensure styles, scripts, fonts, images, RSS feed, and AI manifests are renderable
 Allow: /*.css$
 Allow: /*.js$
 Allow: /*.svg$
@@ -109,15 +136,23 @@ Allow: /*.jpeg$
 Allow: /*.gif$
 Allow: /*.jfif$
 Allow: /*.woff2$
+Allow: /site.webmanifest
 Allow: /BingSiteAuth.xml
+Allow: /feed.xml
 Allow: /llms.txt
 Allow: /llms-full.txt
 Allow: /ai.txt
+Allow: /ai/summary.json
+Allow: /ai/faq.json
+Allow: /ai/service.json
 Allow: /.well-known/ai.txt
 Allow: /.well-known/ai-catalog.json
 Allow: /.well-known/agents.json
+Allow: /.well-known/agent-card.json
 Allow: /.well-known/security.txt
 
 # Discovery
 Sitemap: https://ramyachandrachambers.com/sitemap.xml
 # LLM Context Standard: https://ramyachandrachambers.com/llms.txt
+# Agent Card: https://ramyachandrachambers.com/.well-known/agent-card.json
+# RSS Feed: https://ramyachandrachambers.com/feed.xml

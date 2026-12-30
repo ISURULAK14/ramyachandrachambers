@@ -1,0 +1,70 @@
+{
+  "schema_version": "1.0",
+  "updated": "2026-12-30",
+  "name": "Ramyachandra Gunasekera Chambers",
+  "alternateName": "RG Chambers",
+  "url": "https://ramyachandrachambers.com/",
+  "description": "Established legal counsel (since 1988), bilingual Notary Public (English & Sinhala), and Registered Company Secretary (DRC Reg. No. RCS1000052) in Matara Fort and Kamburugamuwa, Southern Province, Sri Lanka. 35+ years practice, 300+ companies registered, clients across 40+ countries.",
+  "principal": {
+    "name": "Ramyachandra Gunasekera",
+    "enrolled": 1988,
+    "bar_memberships": [
+      "Bar Association of Sri Lanka (BASL)",
+      "Matara Bar Association"
+    ],
+    "credentials": [
+      "Attorney-at-Law of the Supreme Court of Sri Lanka (Enrolled 1988)",
+      "Licensed Bilingual Notary Public (English & Sinhala, Matara Judicial Zone)",
+      "Commissioner for Oaths",
+      "Registered Company Secretary (DRC Reg. No. RCS1000052)"
+    ]
+  },
+  "contact": {
+    "telephone": "+94 41 223 9429",
+    "whatsapp": "+94 71 423 6429",
+    "email": "ramyachandra@sltnet.lk"
+  },
+  "offices": [
+    {
+      "name": "Matara Fort Head Office",
+      "address": "No. 33, Sri Dharmarama Mawatha, Court Rd, Fort, Matara 81000, Southern Province, Sri Lanka",
+      "geo": {
+        "latitude": 5.9449,
+        "longitude": 80.5438
+      },
+      "hours": "Mon-Fri 08:00-17:00 IST (UTC+5:30)"
+    },
+    {
+      "name": "Kamburugamuwa Branch",
+      "address": "Kamburugamuwa - Labima Rd, Kamburugamuwa 81750, Southern Province, Sri Lanka",
+      "geo": {
+        "latitude": 5.96726,
+        "longitude": 80.49786
+      },
+      "hours": "Mon-Sun 08:00-17:00 IST (UTC+5:30) — Online & Onsite Appointments"
+    }
+  ],
+  "languages": [
+    "en-LK",
+    "si-LK"
+  ],
+  "jurisdiction": "Matara, Southern Province, and island-wide Sri Lanka",
+  "webmcp": {
+    "available": true,
+    "tools": [
+      {
+        "name": "sri_lanka_stamp_duty_and_cgt_calculator",
+        "url": "https://ramyachandrachambers.com/sri-lanka-stamp-duty-calculator.html",
+        "description": "Zero-cookie statutory calculator for Sri Lanka Stamp Duty (Deed of Transfer, Deed of Gift, Lease Agreement 2%, Mortgage Bond 0.1%, Affidavit) and 2026 Capital Gains Tax (15% individual/partnership under Inland Revenue Amendment Act No. 11 of 2026; 30% company)."
+      }
+    ]
+  },
+  "manifests": {
+    "llms_txt": "https://ramyachandrachambers.com/llms.txt",
+    "llms_full_txt": "https://ramyachandrachambers.com/llms-full.txt",
+    "ai_catalog": "https://ramyachandrachambers.com/.well-known/ai-catalog.json",
+    "agent_card": "https://ramyachandrachambers.com/.well-known/agent-card.json",
+    "rss_feed": "https://ramyachandrachambers.com/feed.xml",
+    "sitemap": "https://ramyachandrachambers.com/sitemap.xml"
+  }
+}
