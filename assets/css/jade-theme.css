@@ -142,6 +142,7 @@ html:root body .site-footer {
   position: relative !important;
   z-index: 1000 !important;
   pointer-events: auto !important;
+  scroll-margin-top: calc(var(--rcc-header-h) + 16px) !important;
 }
 html:root body footer a,
 html:root body footer button,
@@ -151,6 +152,7 @@ html:root body .site-footer button {
   z-index: 1001 !important;
   pointer-events: auto !important;
   cursor: pointer !important;
+  scroll-margin-top: calc(var(--rcc-header-h) + 16px) !important;
 }
 
 /* ---- Jade surfaces & text (AA/AAA against #041c17 / #062c24) ---- */

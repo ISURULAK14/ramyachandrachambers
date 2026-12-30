@@ -12,8 +12,15 @@ Crawl-delay: 1
 # Machine-Readable Context & Agent Manifests
 LLMs-Txt: https://ramyachandrachambers.com/llms.txt
 LLMs-Full-Txt: https://ramyachandrachambers.com/llms-full.txt
+AI-Summary: https://ramyachandrachambers.com/ai/summary.json
+AI-FAQ: https://ramyachandrachambers.com/ai/faq.json
+AI-Service: https://ramyachandrachambers.com/ai/service.json
+AI-Catalog: https://ramyachandrachambers.com/.well-known/ai-catalog.json
+Agent-Card: https://ramyachandrachambers.com/.well-known/agent-card.json
 Agents-Json: https://ramyachandrachambers.com/.well-known/agents.json
 OpenRTB: https://ramyachandrachambers.com/.well-known/openrtb.json
+Markdown-Home: https://ramyachandrachambers.com/index.md
+RSS-Feed: https://ramyachandrachambers.com/feed.xml
 Security: https://ramyachandrachambers.com/.well-known/security.txt
 Sitemap: https://ramyachandrachambers.com/sitemap.xml
 
