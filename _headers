@@ -139,3 +139,8 @@
 
 /sinhala-legal-notary-guide-matara.html
   Content-Language: si
+
+/.well-known/ard.json
+  Content-Type: application/ard+json; charset=utf-8
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=300
