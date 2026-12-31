@@ -118,46 +118,61 @@ def heal_html_file(hf: pathlib.Path, bk_dir: pathlib.Path) -> list[str]:
     is_redirect = 'http-equiv="refresh"' in txt.lower()
 
     if not is_redirect:
-        # 1. Place mobile-normalize.css BEFORE first stylesheet in <head> (never after theme CSS)
-        norm_rx = re.compile(r'\s*<link[^>]+href=["\'][^"\']*mobile-normalize\.css[^"\']*["\'][^>]*/?>\s*', re.I)
+        # 1. Idempotently ensure mobile-normalize.css is the first stylesheet in <head>
+        norm_rx = re.compile(r'[ \t]*<link[^>]+href=["\'][^"\']*mobile-normalize\.css[^"\']*["\'][^>]*/?>[ \t]*\n?', re.I)
         norm_tag = '<link rel="stylesheet" href="/assets/css/mobile-normalize.css?v=1">'
-        txt = norm_rx.sub("\n", txt)
+        norm_matches = list(norm_rx.finditer(txt))
         first_css = re.search(r'<link[^>]+rel=["\']stylesheet["\'][^>]*>', txt, re.I)
-        if first_css:
-            txt = txt[:first_css.start()] + norm_tag + "\n" + txt[first_css.start():]
-        elif "</head>" in txt:
-            txt = re.sub(r"</head>", f"{norm_tag}\n</head>", txt, count=1, flags=re.I)
+        if not (len(norm_matches) == 1 and first_css and norm_matches[0].start() <= first_css.start()):
+            txt = norm_rx.sub("", txt)
+            first_css = re.search(r'<link[^>]+rel=["\']stylesheet["\'][^>]*>', txt, re.I)
+            if first_css:
+                txt = txt[:first_css.start()] + norm_tag + "\n" + txt[first_css.start():]
+            elif "</head>" in txt:
+                txt = re.sub(r"</head>", f"{norm_tag}\n</head>", txt, count=1, flags=re.I)
+            actions.append(f"{hf.name}: ensured mobile-normalize.css first in head")
 
-        # 2. Wire mobile-minimal.css once at end of <head> (after jade-theme.css)
-        min_rx = re.compile(r'<link[^>]+href=["\'][^"\']*mobile-minimal\.css[^"\']*["\'][^>]*/?>', re.I)
+        # 2. Idempotently ensure mobile-minimal.css appears once before </head>
+        min_rx = re.compile(r'[ \t]*<link[^>]+href=["\'][^"\']*mobile-minimal\.css[^"\']*["\'][^>]*/?>[ \t]*\n?', re.I)
         min_tag = '<link rel="stylesheet" href="/assets/css/mobile-minimal.css?v=3">'
-        txt = min_rx.sub("", txt)
-        if "</head>" in txt:
-            txt = re.sub(r"</head>", f"{min_tag}\n</head>", txt, count=1, flags=re.I)
+        min_matches = list(min_rx.finditer(txt))
+        if len(min_matches) != 1 or 'mobile-minimal.css?v=3' not in min_matches[0].group(0):
+            txt = min_rx.sub("", txt)
+            if "</head>" in txt:
+                txt = re.sub(r"</head>", f"{min_tag}\n</head>", txt, count=1, flags=re.I)
+            actions.append(f"{hf.name}: ensured mobile-minimal.css?v=3")
 
-        # 3. Remove eager root script tags for lazy-loaded mobile modules (prevent desktop eager-load & double prefetch)
+        # 3. Strip eager/legacy script tags only if present
         for lazy_mod in ("snow-fall.js", "details-utils.js", "instantpage.js", "snow-ambient"):
-            txt, n_rem = re.subn(
-                rf'\s*<script[^>]+src=["\'][^"\']*{re.escape(lazy_mod)}[^"\']*["\'][^>]*>\s*</script>\s*',
-                "\n",
-                txt,
-                flags=re.I,
-            )
-            if n_rem:
+            rx = re.compile(rf'[ \t]*<script[^>]+src=["\'][^"\']*{re.escape(lazy_mod)}[^"\']*["\'][^>]*>\s*</script>[ \t]*\n?', re.I)
+            if rx.search(txt):
+                txt, n_rem = rx.subn("", txt)
                 actions.append(f"{hf.name}: removed {n_rem} eager/legacy {lazy_mod} script tag(s)")
 
-        # 4. Wire is-land.js FIRST, then mobile-minimal.js once before </body>
-        for fname, tag_html in (
-            ("is-land.js", '<script type="module" src="/assets/js/is-land.js?v=1"></script>'),
-            ("mobile-minimal.js", '<script defer src="/assets/js/mobile-minimal.js?v=3"></script>'),
+        # 4. Idempotently ensure is-land.js then mobile-minimal.js appear once before </body>
+        is_rx = re.compile(r'[ \t]*<script[^>]+src=["\'][^"\']*is-land\.js[^"\']*["\'][^>]*>\s*</script>[ \t]*\n?', re.I)
+        mm_rx = re.compile(r'[ \t]*<script[^>]+src=["\'][^"\']*mobile-minimal\.js[^"\']*["\'][^>]*>\s*</script>[ \t]*\n?', re.I)
+        is_m = list(is_rx.finditer(txt))
+        mm_m = list(mm_rx.finditer(txt))
+        if not (
+            len(is_m) == 1
+            and len(mm_m) == 1
+            and is_m[0].end() <= mm_m[0].start()
+            and 'mobile-minimal.js?v=3' in mm_m[0].group(0)
         ):
-            rx = re.compile(rf'\s*<script[^>]+src=["\'][^"\']*{re.escape(fname)}[^"\']*["\'][^>]*>\s*</script>\s*', re.I)
-            txt = rx.sub("\n", txt)
+            txt = is_rx.sub("", txt)
+            txt = mm_rx.sub("", txt)
             if "</body>" in txt:
-                txt = re.sub(r"</body>", f"{tag_html}\n</body>", txt, count=1, flags=re.I)
+                block = (
+                    '<script type="module" src="/assets/js/is-land.js?v=1"></script>\n'
+                    '<script defer src="/assets/js/mobile-minimal.js?v=3"></script>\n'
+                )
+                txt = re.sub(r"</body>", f"{block}</body>", txt, count=1, flags=re.I)
+            actions.append(f"{hf.name}: ensured is-land.js + mobile-minimal.js?v=3 order")
 
-        txt, n_fix = re.subn(r'\s*<link[^>]+href=["\'][^"\']*jade-theme-fix\.css[^"\']*["\'][^>]*/?>\s*', "\n", txt, flags=re.I)
-        if n_fix:
+        fix_rx = re.compile(r'[ \t]*<link[^>]+href=["\'][^"\']*jade-theme-fix\.css[^"\']*["\'][^>]*/?>[ \t]*\n?', re.I)
+        if fix_rx.search(txt):
+            txt, n_fix = fix_rx.subn("", txt)
             actions.append(f"{hf.name}: stripped {n_fix} legacy jade-theme-fix.css tag(s)")
 
         # 5. Remove Calculator controls from any static ribbon / thumb-zone dock
@@ -196,7 +211,7 @@ def heal_html_file(hf: pathlib.Path, bk_dir: pathlib.Path) -> list[str]:
         txt = strip_rcs(txt)
         actions.append(f"{hf.name}: stripped RCS1000052")
 
-    # 7. Auto-repair ONLY executable JS inline scripts (never touch ld+json, speculationrules, importmap, application/json)
+    # 7. Auto-repair ONLY executable JS inline scripts
     script_rx = re.compile(r'(<script(?![^>]*\bsrc=)[^>]*>)([\s\S]*?)(</script>)', re.I)
 
     def fix_inline(m: re.Match) -> str:
@@ -300,6 +315,23 @@ def run_static_gates() -> list[str]:
     return errs
 
 
+def parse_ready_endpoint(raw_ep: str) -> str:
+    raw_ep = raw_ep.strip()
+    if not raw_ep:
+        return ""
+    if raw_ep.startswith("{"):
+        meta = json.loads(raw_ep)
+        host = meta.get("host", "127.0.0.1")
+        port = meta["port"]
+        ws_path = meta.get("websocket_path", "/devtools/browser")
+        if not ws_path.startswith("/"):
+            ws_path = "/" + ws_path
+        return f"ws://{host}:{port}{ws_path}"
+    if raw_ep.startswith(("ws://", "http://")):
+        return raw_ep
+    return f"ws://{raw_ep}"
+
+
 def run_obscura_runtime_audit(obscura_bin: str) -> dict:
     ready_file = pathlib.Path(tempfile.gettempdir()) / f"obscura-ready-{os.getpid()}.txt"
     ready_file.unlink(missing_ok=True)
@@ -315,8 +347,12 @@ def run_obscura_runtime_audit(obscura_bin: str) -> dict:
             if ready_file.exists():
                 raw_ep = ready_file.read_text(encoding="utf-8", errors="ignore").strip()
                 if raw_ep:
-                    endpoint = raw_ep if raw_ep.startswith(("ws://", "http://")) else f"ws://{raw_ep}"
-                    break
+                    try:
+                        endpoint = parse_ready_endpoint(raw_ep)
+                        if endpoint:
+                            break
+                    except Exception:
+                        pass
             if obs_proc.poll() is not None:
                 err_txt = obs_proc.stderr.read().strip() if obs_proc.stderr else ""
                 return {"ok": False, "error": f"OBSCURA_EXITED_EARLY: {err_txt[:300]}"}
@@ -482,7 +518,7 @@ const srv = http.createServer((req, res) => {
     return false;
   });
 
-  emit({ ok: !failed, engine: "obscura-cdp", results });
+  emit({ ok: !failed, engine: "obscura-cdp", wsEndpoint: process.env.RCC_OBSCURA_WS, results });
 })().catch((err) => {
   try { srv.close(); } catch {}
   emit({ ok: false, error: String(err) });
