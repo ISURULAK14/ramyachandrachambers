@@ -23,7 +23,7 @@
   --cap-color: var(--legal-gold);
   --focus-ring-color: var(--jade-300);
   --grad-bg-eased: linear-gradient(155deg, #041c17 0%, #062c24 45%, #041c17 100%);
-  --grad-slab-eased: linear-gradient(135deg, rgba(11, 70, 57, .82) 0%, rgba(6, 44, 36, .9) 60%, rgba(4, 28, 23, .94) 100%);
+  --grad-slab-eased: linear-gradient(135deg, rgba(11, 70, 57, .82) 0%, rgb(2, 20, 14) 60%, rgba(4, 28, 23, .94) 100%);
 }
 
 /* ---- Scroll hygiene: no smooth-scroll overrides, overflow-x clip, native anchoring ---- */
@@ -55,7 +55,7 @@ html:root body header:is(.site-header,.header) {
   pointer-events: auto !important;
   transform: none !important;
   margin: 0 !important;
-  background: rgba(6, 44, 36, .97) !important;
+  background: rgb(2, 20, 14) !important;
   border-bottom: 1px solid rgba(201, 169, 98, .35) !important;
   box-shadow: 0 6px 24px rgba(4, 28, 23, .55);
 }
@@ -163,7 +163,7 @@ html:root body .site-footer button {
 html:root body .glass-panel,
 html:root body section[style*="rgba(6,22,17"],
 html:root body section[style*="rgba(15,23,42"] {
-  background: rgba(6, 44, 36, .86) !important;
+  background: rgb(2, 20, 14) !important;
   border-color: rgba(201, 169, 98, .3) !important;
   color: var(--jade-ink) !important;
 }
