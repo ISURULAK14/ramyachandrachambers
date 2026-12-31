@@ -154,15 +154,29 @@ def heal_html_file(hf: pathlib.Path, bk_dir: pathlib.Path) -> list[str]:
                 txt = re.sub(r"</head>", f"{norm_tag}\n</head>", txt, count=1, flags=re.I)
             actions.append(f"{hf.name}: ensured mobile-normalize.css first in head")
 
-        # 2. Idempotently ensure mobile-minimal.css?v=4 appears once before </head>
+        # 2. Idempotently ensure mobile-minimal.css?v=5 appears once before </head>
         min_rx = re.compile(r'[ \t]*<link[^>]+href=["\'][^"\']*mobile-minimal\.css[^"\']*["\'][^>]*/?>[ \t]*\n?', re.I)
-        min_tag = '<link rel="stylesheet" href="/assets/css/mobile-minimal.css?v=4">'
+        min_tag = '<link rel="stylesheet" href="/assets/css/mobile-minimal.css?v=5">'
         min_matches = list(min_rx.finditer(txt))
-        if len(min_matches) != 1 or "mobile-minimal.css?v=4" not in min_matches[0].group(0):
+        if len(min_matches) != 1 or "mobile-minimal.css?v=5" not in min_matches[0].group(0):
             txt = min_rx.sub("", txt)
             if "</head>" in txt:
                 txt = re.sub(r"</head>", f"{min_tag}\n</head>", txt, count=1, flags=re.I)
-            actions.append(f"{hf.name}: updated mobile-minimal.css?v=4")
+            actions.append(f"{hf.name}: updated mobile-minimal.css?v=5")
+
+                # 2b. Cache-bust jade-theme.css, jade-header.js, and jade-three-fx.js to ?v=5
+        for asset_path, ver in (
+            ("/assets/css/jade-theme.css", "v=5"),
+            ("/assets/js/jade-header.js", "v=5"),
+            ("/assets/js/jade-three-fx.js", "v=5"),
+        ):
+            base_rx = re.compile(rf'(["']){re.escape(asset_path)}(?:\?[^"']*)?(["'])', re.I)
+            def _bump(m, ap=asset_path, v=ver):
+                return f'{m.group(1)}{ap}?{v}{m.group(2)}'
+            bumped = base_rx.sub(_bump, txt)
+            if bumped != txt:
+                txt = bumped
+                actions.append(f"{hf.name}: bumped {asset_path} to ?{ver}")
 
         # 3. Strip eager/legacy script tags only if present
         for lazy_mod in ("snow-fall.js", "details-utils.js", "instantpage.js", "snow-ambient"):
@@ -171,7 +185,7 @@ def heal_html_file(hf: pathlib.Path, bk_dir: pathlib.Path) -> list[str]:
                 txt, n_rem = rx.subn("", txt)
                 actions.append(f"{hf.name}: removed {n_rem} eager/legacy {lazy_mod} script tag(s)")
 
-        # 4. Idempotently ensure is-land.js then mobile-minimal.js?v=4 appear once before </body>
+        # 4. Idempotently ensure is-land.js then mobile-minimal.js?v=5 appear once before </body>
         is_rx = re.compile(r'[ \t]*<script[^>]+src=["\'][^"\']*is-land\.js[^"\']*["\'][^>]*>\s*</script>[ \t]*\n?', re.I)
         mm_rx = re.compile(r'[ \t]*<script[^>]+src=["\'][^"\']*mobile-minimal\.js[^"\']*["\'][^>]*>\s*</script>[ \t]*\n?', re.I)
         is_m = list(is_rx.finditer(txt))
@@ -180,17 +194,17 @@ def heal_html_file(hf: pathlib.Path, bk_dir: pathlib.Path) -> list[str]:
             len(is_m) == 1
             and len(mm_m) == 1
             and is_m[0].end() <= mm_m[0].start()
-            and "mobile-minimal.js?v=4" in mm_m[0].group(0)
+            and "mobile-minimal.js?v=5" in mm_m[0].group(0)
         ):
             txt = is_rx.sub("", txt)
             txt = mm_rx.sub("", txt)
             if "</body>" in txt:
                 block = (
                     '<script type="module" src="/assets/js/is-land.js?v=1"></script>\n'
-                    '<script defer src="/assets/js/mobile-minimal.js?v=4"></script>\n'
+                    '<script defer src="/assets/js/mobile-minimal.js?v=5"></script>\n'
                 )
                 txt = re.sub(r"</body>", f"{block}</body>", txt, count=1, flags=re.I)
-            actions.append(f"{hf.name}: ensured is-land.js + mobile-minimal.js?v=4 order")
+            actions.append(f"{hf.name}: ensured is-land.js + mobile-minimal.js?v=5 order")
 
         fix_rx = re.compile(r'[ \t]*<link[^>]+href=["\'][^"\']*jade-theme-fix\.css[^"\']*["\'][^>]*/?>[ \t]*\n?', re.I)
         if fix_rx.search(txt):
