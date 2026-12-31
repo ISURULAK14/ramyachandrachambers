@@ -3,12 +3,24 @@
   if (window.__RCC_JADE_THREE_FX_INIT__) return;
   window.__RCC_JADE_THREE_FX_INIT__ = true;
 
-  const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const hasFinePointer = window.matchMedia && window.matchMedia("(pointer: fine)").matches;
+  const reducedMQ = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
+  const mobileMQ = window.matchMedia ? window.matchMedia("(max-width: 768px)") : { matches: false };
+  const fineMQ = window.matchMedia ? window.matchMedia("(pointer: fine)") : { matches: false };
+
+  let initialized = false;
+  let rafId = 0;
+  let disposed = false;
+  let prevTime = 0;
+  let tickFn = null;
+
+  function shouldPause() {
+    return disposed || document.hidden || reducedMQ.matches || mobileMQ.matches;
+  }
 
   function makeRadialTex(c0, c1) {
     const c = document.createElement("canvas");
-    c.width = 64; c.height = 64;
+    c.width = 64;
+    c.height = 64;
     const ctx = c.getContext("2d");
     const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
     g.addColorStop(0.0, c0);
@@ -33,20 +45,41 @@
     return el;
   }
 
-  function init() {
+  function initDesktopWebGL() {
     const THREE = window.THREE;
-    if (!THREE || reducedMotion) {
-      window.__RCC_FX_STATE__ = { active: false, bigModelsRemoved: true, bgMeshCount: 0, bgDotCount: 0, snowFlakeCount: 0, cursorMode: "disabled" };
+    if (initialized || !THREE || shouldPause()) {
+      if (!initialized) {
+        window.__RCC_FX_STATE__ = {
+          active: false,
+          reason: !THREE ? "NO_THREE" : mobileMQ.matches ? "MOBILE_CSS_SNOW_HANDOFF" : "REDUCED_MOTION",
+          bigModelsRemoved: true,
+          bgMeshCount: 0,
+          bgDotCount: 0,
+          snowFlakeCount: 0,
+          cursorMode: "disabled"
+        };
+      }
       return;
     }
+
     const bgCanvas = ensureCanvas("rcc-three-scroll-bg", true);
     let bgRenderer;
     try {
       bgRenderer = new THREE.WebGLRenderer({ canvas: bgCanvas, alpha: true, antialias: true, powerPreference: "high-performance" });
     } catch {
-      window.__RCC_FX_STATE__ = { active: false, bigModelsRemoved: true, bgMeshCount: 0, bgDotCount: 0, snowFlakeCount: 0, cursorMode: "disabled" };
+      window.__RCC_FX_STATE__ = {
+        active: false,
+        reason: "WEBGL_UNAVAILABLE",
+        bigModelsRemoved: true,
+        bgMeshCount: 0,
+        bgDotCount: 0,
+        snowFlakeCount: 0,
+        cursorMode: "disabled"
+      };
       return;
     }
+
+    initialized = true;
     bgRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     bgRenderer.setSize(window.innerWidth, window.innerHeight, false);
 
@@ -105,10 +138,10 @@
       addSnow(140, 0.34, 0.52, 1.15, 2.05, 0.48)
     ];
 
-    let curRenderer = null, curScene = null, curCam = null, curGroup = null, curCanvas = null;
+    let curRenderer = null, curScene = null, curCam = null, curGroup = null;
     const ptr = { x: 0, y: 0, active: false, hover: false };
-    if (hasFinePointer) {
-      curCanvas = ensureCanvas("rcc-three-cursor", false);
+    if (fineMQ.matches) {
+      const curCanvas = ensureCanvas("rcc-three-cursor", false);
       try {
         curRenderer = new THREE.WebGLRenderer({ canvas: curCanvas, alpha: true, antialias: true });
         curRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -131,55 +164,69 @@
           ptr.active = true;
           ptr.hover = Boolean(e.target && e.target.closest && e.target.closest("a,button,[role='button']"));
         }, { passive: true });
-      } catch { curRenderer = null; }
+      } catch {
+        curRenderer = null;
+      }
     }
 
     let bgMeshCount = 0;
     bgScene.traverse((o) => { if (o.isMesh) bgMeshCount++; });
     window.__RCC_FX_STATE__ = {
-      active: true, bigModelsRemoved: bgMeshCount === 0, bgMeshCount,
-      bgDotCount: 1100, snowFlakeCount: 990, cursorMode: curRenderer ? "subtle-small" : "disabled"
+      active: true,
+      bigModelsRemoved: bgMeshCount === 0,
+      bgMeshCount,
+      bgDotCount: 1100,
+      snowFlakeCount: 990,
+      cursorMode: curRenderer ? "subtle-small" : "disabled"
     };
 
-    let rafId = 0, prev = performance.now(), elapsed = 0, disposed = false;
+    let elapsed = 0;
+    prevTime = performance.now();
+
     const onResize = () => {
-      const w = Math.max(1, window.innerWidth), h = Math.max(1, window.innerHeight);
-      bgCam.aspect = w / h; bgCam.updateProjectionMatrix(); bgRenderer.setSize(w, h, false);
-      if (curRenderer && curCam) { curCam.aspect = w / h; curCam.updateProjectionMatrix(); curRenderer.setSize(w, h, false); }
+      const w = Math.max(1, window.innerWidth);
+      const h = Math.max(1, window.innerHeight);
+      bgCam.aspect = w / h;
+      bgCam.updateProjectionMatrix();
+      bgRenderer.setSize(w, h, false);
+      if (curRenderer && curCam) {
+        curCam.aspect = w / h;
+        curCam.updateProjectionMatrix();
+        curRenderer.setSize(w, h, false);
+      }
     };
     window.addEventListener("resize", onResize, { passive: true });
 
-    const cleanup = () => {
-      if (disposed) return; disposed = true;
-      if (rafId) cancelAnimationFrame(rafId);
-      disposables.forEach((d) => d && d.dispose && d.dispose());
-      bgRenderer.dispose(); if (curRenderer) curRenderer.dispose();
-    };
-    window.addEventListener("pagehide", cleanup, { once: true });
-    document.addEventListener("visibilitychange", () => {
-      if (!document.hidden && !disposed && !rafId) { prev = performance.now(); rafId = requestAnimationFrame(tick); }
-    });
+    tickFn = (now) => {
+      if (shouldPause()) {
+        rafId = 0;
+        return;
+      }
+      rafId = requestAnimationFrame(tickFn);
+      const dt = Math.min(0.05, Math.max(0.001, (now - prevTime) / 1000));
+      prevTime = now;
+      elapsed += dt;
 
-    function tick(now) {
-      if (disposed || document.hidden) { rafId = 0; return; }
-      rafId = requestAnimationFrame(tick);
-      const dt = Math.min(0.05, Math.max(0.001, (now - prev) / 1000));
-      prev = now; elapsed += dt;
-      const sy = window.scrollY || 0;
-      dotGroup.position.y = Math.min(3.5, sy * 0.0012);
+      dotGroup.position.y = Math.min(3.5, (window.scrollY || 0) * 0.0012);
       deepDots.rotation.z = elapsed * 0.008;
       midDots.rotation.z = -elapsed * 0.012;
+
       for (const l of snowLayers) {
         for (let i = 0; i < l.count; i++) {
           const i3 = i * 3;
           l.pos[i3] += (Math.sin(elapsed * 0.25) * 0.22 + Math.sin(elapsed * 0.9 + l.phs[i]) * l.drift) * dt;
           l.pos[i3 + 1] -= l.spd[i] * dt;
-          if (l.pos[i3 + 1] < -13) { l.pos[i3 + 1] = 13; l.pos[i3] = (Math.random() - 0.5) * 36; }
-          if (l.pos[i3] > 18) l.pos[i3] = -18; else if (l.pos[i3] < -18) l.pos[i3] = 18;
+          if (l.pos[i3 + 1] < -13) {
+            l.pos[i3 + 1] = 13;
+            l.pos[i3] = (Math.random() - 0.5) * 36;
+          }
+          if (l.pos[i3] > 18) l.pos[i3] = -18;
+          else if (l.pos[i3] < -18) l.pos[i3] = 18;
         }
         l.geo.attributes.position.needsUpdate = true;
       }
       bgRenderer.render(bgScene, bgCam);
+
       if (curRenderer && curGroup && curCam) {
         curGroup.visible = ptr.active;
         if (ptr.active) {
@@ -192,8 +239,45 @@
         }
         curRenderer.render(curScene, curCam);
       }
-    }
-    rafId = requestAnimationFrame(tick);
+    };
+
+    const cleanup = () => {
+      if (disposed) return;
+      disposed = true;
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = 0;
+      disposables.forEach((d) => d && d.dispose && d.dispose());
+      bgRenderer.dispose();
+      if (curRenderer) curRenderer.dispose();
+    };
+    window.addEventListener("pagehide", cleanup, { once: true });
+
+    rafId = requestAnimationFrame(tickFn);
   }
-  document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", init, { once: true }) : init();
+
+  function syncLifecycle() {
+    if (shouldPause()) {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      return;
+    }
+    if (!initialized) {
+      initDesktopWebGL();
+    } else if (!rafId && tickFn) {
+      prevTime = performance.now();
+      rafId = requestAnimationFrame(tickFn);
+    }
+  }
+
+  document.addEventListener("visibilitychange", syncLifecycle);
+  if (typeof mobileMQ.addEventListener === "function") mobileMQ.addEventListener("change", syncLifecycle);
+  if (typeof reducedMQ.addEventListener === "function") reducedMQ.addEventListener("change", syncLifecycle);
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", syncLifecycle, { once: true });
+  } else {
+    syncLifecycle();
+  }
 })();

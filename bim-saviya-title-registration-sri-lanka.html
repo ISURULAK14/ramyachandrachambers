@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'inline-speculation-rules'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: https:; frame-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' mailto: tel:;">
 <title>Bim Saviya Title Registration Sri Lanka | RG Chambers</title>
+<link rel="stylesheet" href="/assets/css/mobile-normalize.css?v=1">
 <link rel="stylesheet" href="css/subpages.min.css?v=20261226polish" fetchpriority="high">
 <link rel="preload" href="assets/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -54,8 +55,10 @@
 <script type="speculationrules">
 {"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/*#*","/*.pdf","/about.html","/contact.html","/practice-areas.html","/services.html","/testimonials.html"]}},{"not":{"selector_matches":"[href^='tel:'], [href^='mailto:'], [target='_blank'], [rel~=nofollow]"}}]},"eagerness":"moderate"}],"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/*#*","/*.pdf","/about.html","/contact.html","/practice-areas.html","/services.html","/testimonials.html"]}},{"not":{"selector_matches":"[href^='tel:'], [href^='mailto:'], [target='_blank'], [rel~=nofollow]"}}]},"eagerness":"moderate"}]}
 </script>
-<script id="rg-seasonal-gate">window.__rgIsSeasonalActive=function(d){var t=d?new Date(d):new Date,s=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Colombo',year:'numeric',month:'2-digit',day:'2-digit'}).format(t);return s>='2026-12-18'&&s<='2027-01-05';};if(window.__rgIsSeasonalActive)document.documentElement.classList.add('rg-seasonal-active');</script>
-<link rel="stylesheet" href="/assets/css/jade-theme.css?v=2"></head>
+<script id="rg-seasonal-gate">window.__rgIsSeasonalActive=function(d){var t=d?new Date(d):new Date(),s=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Colombo',year:'numeric',month:'2-digit',day:'2-digit'}).format(t);return s>='2026-12-18'&&s<='2027-01-05';};if(window.__rgIsSeasonalActive())document.documentElement.classList.add('rg-seasonal-active');</script>
+<link rel="stylesheet" href="/assets/css/jade-theme.css?v=2">
+<link rel="stylesheet" href="/assets/css/mobile-minimal.css?v=3">
+</head>
 <body><canvas id="rcc-three-scroll-bg" aria-hidden="true"></canvas><canvas id="rcc-three-cursor" aria-hidden="true"></canvas>
 <canvas id="frosted-glass-canvas" aria-hidden="true"></canvas>
 <a href="#main-content" class="skip-link sr-only">Skip to main content</a>
@@ -228,20 +231,20 @@
 </div>
 </footer>
 <script id="rg-inline-nav">
-document.addEventListener('DOMContentLoaded',function{
- var nav=document.getElementById('main-nav')||document.querySelector('nav.site-nav');
- var mBtn=document.getElementById('nav-mobile-toggle');
- function closeDD{document.querySelectorAll('.nav-dropdown.open,.nav-dropdown.is-open').forEach(function(d){d.classList.remove('open','is-open');var t=d.querySelector('.nav-dropdown-toggle');if(t)t.setAttribute('aria-expanded','false');});}
- function closeDrawer{if(!nav)return;nav.classList.remove('drawer-open');document.body.classList.remove('rg-drawer-lock');if(mBtn){mBtn.setAttribute('aria-expanded','false');mBtn.setAttribute('aria-label','Open navigation menu');}closeDD;}
- if(mBtn&&nav){mBtn.addEventListener('click',function(e){e.preventDefault;e.stopPropagation;var o=!nav.classList.contains('drawer-open');nav.classList.toggle('drawer-open',o);document.body.classList.toggle('rg-drawer-lock',o);mBtn.setAttribute('aria-expanded',String(o));mBtn.setAttribute('aria-label',o?'Close navigation menu':'Open navigation menu');if(!o)closeDD;});}
- document.querySelectorAll('.nav-dropdown-toggle').forEach(function(btn){btn.addEventListener('click',function(e){e.preventDefault;e.stopPropagation;var dd=btn.closest('.nav-dropdown');var was=dd.classList.contains('open');closeDD;if(!was){document.documentElement.style.setProperty('--rg-dd-top',Math.round(btn.getBoundingClientRect.bottom+6)+'px');dd.classList.add('open','is-open');btn.setAttribute('aria-expanded','true');}});});
- document.querySelectorAll('.nav-links a').forEach(function(a){a.addEventListener('click',closeDrawer);});
- document.addEventListener('keydown',function(e){if(e.key==='Escape'){var w=nav&&nav.classList.contains('drawer-open');closeDrawer;if(w&&mBtn)mBtn.focus;}});
- document.addEventListener('click',function(e){if(nav&&!nav.contains(e.target))closeDrawer;else if(!e.target.closest('.nav-dropdown'))closeDD;});
- window.addEventListener('resize',function{if(window.innerWidth>1024&&nav&&nav.classList.contains('drawer-open'))closeDrawer;},{passive:true});
+document.addEventListener('DOMContentLoaded',function(){
+  var nav=document.getElementById('main-nav')||document.querySelector('nav.site-nav');
+  var mBtn=document.getElementById('nav-mobile-toggle');
+  function closeDD(){document.querySelectorAll('.nav-dropdown.open,.nav-dropdown.is-open').forEach(function(d){d.classList.remove('open','is-open');var t=d.querySelector('.nav-dropdown-toggle');if(t)t.setAttribute('aria-expanded','false');});}
+  function closeDrawer(){if(!nav)return;nav.classList.remove('drawer-open');document.body.classList.remove('rg-drawer-lock');if(mBtn){mBtn.setAttribute('aria-expanded','false');mBtn.setAttribute('aria-label','Open navigation menu');}closeDD();}
+  if(mBtn&&nav){mBtn.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();var o=!nav.classList.contains('drawer-open');nav.classList.toggle('drawer-open',o);document.body.classList.toggle('rg-drawer-lock',o);mBtn.setAttribute('aria-expanded',String(o));mBtn.setAttribute('aria-label',o?'Close navigation menu':'Open navigation menu');if(!o)closeDD();});}
+  document.querySelectorAll('.nav-dropdown-toggle').forEach(function(btn){btn.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();var dd=btn.closest('.nav-dropdown');var was=dd.classList.contains('open');closeDD();if(!was){document.documentElement.style.setProperty('--rg-dd-top',Math.round(btn.getBoundingClientRect().bottom+6)+'px');dd.classList.add('open','is-open');btn.setAttribute('aria-expanded','true');}});});
+  document.querySelectorAll('.nav-links a').forEach(function(a){a.addEventListener('click',closeDrawer);});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'){var w=nav&&nav.classList.contains('drawer-open');closeDrawer();if(w&&mBtn)mBtn.focus();}});
+  document.addEventListener('click',function(e){if(nav&&!nav.contains(e.target))closeDrawer();else if(!e.target.closest('.nav-dropdown'))closeDD();});
+  window.addEventListener('resize',function(){if(window.innerWidth>1024&&nav&&nav.classList.contains('drawer-open'))closeDrawer();},{passive:true});
 });
 
-if(window.matchMedia('(min-width:1024px) and (pointer:fine)').matches&&!window.matchMedia('(prefers-reduced-motion:reduce)').matches&&(navigator.hardwareConcurrency||4)>=4&&!/Lighthouse|PageSpeed|Googlebot|PTST/i.test(navigator.userAgent)){var __t3=false,__b3=function{if(__t3)return;__t3=true;import('/js/three-ambient.min.js?v=1.0.0').catch(function{});};window.addEventListener('scroll',__b3,{once:true,passive:true});window.addEventListener('pointermove',__b3,{once:true,passive:true});}
+if(window.matchMedia('(min-width:1024px) and (pointer:fine)').matches&&!window.matchMedia('(prefers-reduced-motion:reduce)').matches&&(navigator.hardwareConcurrency||4)>=4&&!/Lighthouse|PageSpeed|Googlebot|PTST/i.test(navigator.userAgent)){var __t3=false,__b3=function(){if(__t3)return;__t3=true;import('/js/three-ambient.min.js?v=1.0.0').catch(function(){});};window.addEventListener('scroll',__b3,{once:true,passive:true});window.addEventListener('pointermove',__b3,{once:true,passive:true});}
 </script>
 <script type="application/ld+json">
 {
@@ -797,5 +800,8 @@ if(window.matchMedia('(min-width:1024px) and (pointer:fine)').matches&&!window.m
   ]
 }
 </script>
-<script defer src="/assets/js/three.min.js"></script><script defer src="/assets/js/jade-header.js?v=2"></script><script defer src="/assets/js/jade-three-fx.js?v=2"></script></body>
+<script defer src="/assets/js/three.min.js"></script><script defer src="/assets/js/jade-header.js?v=2"></script><script defer src="/assets/js/jade-three-fx.js?v=2"></script>
+<script type="module" src="/assets/js/is-land.js?v=1"></script>
+<script defer src="/assets/js/mobile-minimal.js?v=3"></script>
+</body>
 </html>

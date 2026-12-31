@@ -1,0 +1,255 @@
+/* RCC_MOBILE_MINIMAL_V3 — Clean minimal mobile UX (<= 768px) + GPU CSS snow */
+is-land#rcc-mobile-snow-host {
+  display: contents !important;
+}
+
+snow-fall#rcc-mobile-snow,
+canvas#rcc-mobile-snow-canvas {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  pointer-events: none !important;
+  z-index: 5 !important;
+  overflow: hidden !important;
+  --snow-fall-color: rgba(244, 251, 249, 0.84);
+  --snow-fall-size: 6px;
+}
+
+/* Hide calculator controls inside any fixed/sticky ribbon or thumb-zone dock */
+[class*="dock"] a[href*="calculator"],
+[class*="dock"] button[data-href*="calculator"],
+[class*="ribbon"] a[href*="calculator"],
+[class*="thumb"] a[href*="calculator"],
+[class*="bottom-bar"] a[href*="calculator"],
+[class*="mobile-bar"] a[href*="calculator"],
+[class*="mobile-cta"] a[href*="calculator"],
+[class*="sticky-bar"] a[href*="calculator"],
+[class*="sticky-cta"] a[href*="calculator"],
+[class*="quick-bar"] a[href*="calculator"],
+[class*="floating-cta"] a[href*="calculator"],
+[id*="dock"] a[href*="calculator"],
+[id*="ribbon"] a[href*="calculator"] {
+  display: none !important;
+}
+
+@media (min-width: 769px) {
+  is-land#rcc-mobile-snow-host,
+  snow-fall#rcc-mobile-snow,
+  canvas#rcc-mobile-snow-canvas {
+    display: none !important;
+  }
+}
+
+@media (max-width: 768px) {
+  html,
+  body {
+    max-width: 100vw !important;
+    overflow-x: clip !important;
+    background-color: #02140e !important;
+    color: #f1f7f4 !important;
+    text-size-adjust: 100%;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    padding-bottom: calc(86px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  #rcc-three-cursor,
+  #rcc-three-scroll-bg {
+    display: none !important;
+  }
+
+  main {
+    padding-inline: 14px !important;
+    max-width: 100% !important;
+  }
+
+  main > section,
+  section {
+    padding-block: 26px !important;
+    margin-block: 0 !important;
+  }
+
+  /* Calm, clutter-free flat cards without heavy mobile blur/glow jank */
+  .glass-panel,
+  .office-card,
+  .service-card,
+  .practice-card,
+  .testimonial-card,
+  .card,
+  .faq-item {
+    background: rgba(5, 31, 23, 0.94) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border: 1px solid rgba(110, 231, 183, 0.16) !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28) !important;
+    border-radius: 14px !important;
+    padding: 16px !important;
+    margin-bottom: 14px !important;
+    max-width: 100% !important;
+  }
+
+  /* Hide non-essential decorative badges on small viewports */
+  .section-badge,
+  .hero-badge,
+  .eyebrow-badge,
+  .decorative-divider,
+  .scroll-indicator,
+  .hero-scroll-hint,
+  .trust-badges-strip {
+    display: none !important;
+  }
+
+  h1 {
+    font-size: clamp(1.6rem, 6.6vw, 2.05rem) !important;
+    line-height: 1.18 !important;
+    margin-bottom: 12px !important;
+    text-wrap: balance;
+  }
+
+  h2 {
+    font-size: clamp(1.28rem, 5.2vw, 1.6rem) !important;
+    line-height: 1.24 !important;
+    margin-bottom: 10px !important;
+    text-wrap: balance;
+  }
+
+  h3 {
+    font-size: 1.06rem !important;
+    line-height: 1.3 !important;
+    margin-bottom: 8px !important;
+  }
+
+  p,
+  li {
+    font-size: 0.95rem !important;
+    line-height: 1.6 !important;
+    overflow-wrap: anywhere;
+  }
+
+  .grid,
+  .services-grid,
+  .practice-grid,
+  .offices-grid,
+  .contact-grid,
+  .footer-grid,
+  .testimonials-grid,
+  .stats-grid {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 14px !important;
+  }
+
+  img,
+  svg,
+  video,
+  table {
+    max-width: 100% !important;
+  }
+
+  .map-container iframe,
+  iframe {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 210px !important;
+    border-radius: 10px !important;
+  }
+
+  /* Accessible 48px targets on primary CTAs without distorting inline paragraph links */
+  .btn,
+  .action-buttons a,
+  .office-card a[href^="tel:"],
+  .office-card a[href*="wa.me"],
+  .contact-card a[href^="tel:"],
+  .contact-card a[href^="mailto:"],
+  .contact-card a[href*="wa.me"] {
+    min-height: 48px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding-inline: 16px !important;
+  }
+
+  p a[href^="tel:"],
+  p a[href^="mailto:"] {
+    padding-block: 6px;
+  }
+
+  /* Safe static bottom dock styling (never overrides hidden/dismissed state) */
+  [class*="dock"]:not([hidden]):not(.hidden):not(.is-hidden),
+  [class*="mobile-bar"]:not([hidden]):not(.hidden):not(.is-hidden),
+  [class*="bottom-bar"]:not([hidden]):not(.hidden):not(.is-hidden),
+  [class*="thumb-zone"]:not([hidden]):not(.hidden):not(.is-hidden) {
+    background: rgb(2, 20, 14) !important;
+    border-top: 1px solid rgba(110, 231, 183, 0.22) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    justify-content: space-evenly !important;
+    align-items: center !important;
+    gap: 8px !important;
+    padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+    z-index: 2147482000 !important;
+  }
+
+  [class*="dock"] > a,
+  [class*="mobile-bar"] > a,
+  [class*="bottom-bar"] > a,
+  [class*="thumb-zone"] > a {
+    flex: 1 1 0 !important;
+    min-height: 48px !important;
+    font-size: 0.86rem !important;
+    white-space: nowrap !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  /* Progressive disclosure powered by zachleat/details-utils */
+  details-utils.rcc-mobile-utils {
+    display: block;
+    margin-top: 8px !important;
+  }
+
+  details.rcc-mobile-disclosure {
+    border-top: 1px solid rgba(110, 231, 183, 0.14) !important;
+    padding-top: 8px !important;
+  }
+
+  details.rcc-mobile-disclosure > summary {
+    list-style: none;
+    cursor: pointer;
+    color: #6ee7b7 !important;
+    font-size: 0.88rem !important;
+    font-weight: 600 !important;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    touch-action: manipulation;
+  }
+
+  details.rcc-mobile-disclosure > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  details.rcc-mobile-disclosure > summary::after {
+    content: "+";
+    margin-left: auto;
+    font-size: 1.1rem;
+  }
+
+  details.rcc-mobile-disclosure[open] > summary::after {
+    content: "−";
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  is-land#rcc-mobile-snow-host,
+  snow-fall#rcc-mobile-snow,
+  canvas#rcc-mobile-snow-canvas {
+    display: none !important;
+  }
+}
