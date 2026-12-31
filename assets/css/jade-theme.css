@@ -236,7 +236,7 @@ header,
   top: 0 !important;
   left: 0 !important;
   right: 0 !important;
-  z-index: 99999 !important;
+  z-index: 2147483000 !important;
   pointer-events: auto !important;
 }
 header a,
