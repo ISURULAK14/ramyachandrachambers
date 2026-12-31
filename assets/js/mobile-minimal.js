@@ -139,7 +139,12 @@
       return { mounted: false, engine: isSaveDataEnabled() ? "save-data-off" : "none" };
     }
 
+    if (fallbackCanvas && !(window.customElements && window.customElements.get("snow-fall"))) {
+      return { mounted: true, engine: "canvas-2d-fallback" };
+    }
+
     if (!existingSnow) {
+      stopCanvasFallback();
       const host = existingHost || document.createElement("is-land");
       host.id = "rcc-mobile-snow-host";
       host.setAttribute("on:media", "(max-width: 768px) and (prefers-reduced-motion: no-preference)");

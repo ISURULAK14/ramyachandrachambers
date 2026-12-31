@@ -164,16 +164,14 @@ def heal_html_file(hf: pathlib.Path, bk_dir: pathlib.Path) -> list[str]:
                 txt = re.sub(r"</head>", f"{min_tag}\n</head>", txt, count=1, flags=re.I)
             actions.append(f"{hf.name}: updated mobile-minimal.css?v=5")
 
-                # 2b. Cache-bust jade-theme.css, jade-header.js, and jade-three-fx.js to ?v=5
+        # 2b. Cache-bust jade-theme.css, jade-header.js, and jade-three-fx.js to ?v=5
         for asset_path, ver in (
             ("/assets/css/jade-theme.css", "v=5"),
             ("/assets/js/jade-header.js", "v=5"),
             ("/assets/js/jade-three-fx.js", "v=5"),
         ):
-            base_rx = re.compile(rf'(["']){re.escape(asset_path)}(?:\?[^"']*)?(["'])', re.I)
-            def _bump(m, ap=asset_path, v=ver):
-                return f'{m.group(1)}{ap}?{v}{m.group(2)}'
-            bumped = base_rx.sub(_bump, txt)
+            pat = r'(["\x27])' + re.escape(asset_path) + r'(?:\?[^"\x27]*)?(["\x27])'
+            bumped = re.sub(pat, lambda m, ap=asset_path, v=ver: m.group(1) + ap + "?" + v + m.group(2), txt, flags=re.I)
             if bumped != txt:
                 txt = bumped
                 actions.append(f"{hf.name}: bumped {asset_path} to ?{ver}")
