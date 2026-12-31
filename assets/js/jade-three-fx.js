@@ -12,9 +12,26 @@
   let disposed = false;
   let prevTime = 0;
   let tickFn = null;
+  let resizeHandler = null;
+  let pointerHandler = null;
 
   function shouldPause() {
     return disposed || document.hidden || reducedMQ.matches || mobileMQ.matches;
+  }
+
+  function probeWebGL() {
+    try {
+      const probe = document.createElement("canvas");
+      const ctx = probe.getContext("webgl2", { failIfMajorPerformanceCaveat: false }) ||
+                  probe.getContext("webgl", { failIfMajorPerformanceCaveat: false }) ||
+                  probe.getContext("experimental-webgl");
+      if (!ctx) return false;
+      const ext = ctx.getExtension && ctx.getExtension("WEBGL_lose_context");
+      if (ext) ext.loseContext();
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   function makeRadialTex(c0, c1) {
@@ -62,6 +79,20 @@
       return;
     }
 
+    // Silent pre-check eliminates THREE.WebGLRenderer console errors on non-WebGL engines (e.g., Obscura macOS)
+    if (!probeWebGL()) {
+      window.__RCC_FX_STATE__ = {
+        active: false,
+        reason: "WEBGL_UNAVAILABLE",
+        bigModelsRemoved: true,
+        bgMeshCount: 0,
+        bgDotCount: 0,
+        snowFlakeCount: 0,
+        cursorMode: "disabled"
+      };
+      return;
+    }
+
     const bgCanvas = ensureCanvas("rcc-three-scroll-bg", true);
     let bgRenderer;
     try {
@@ -69,7 +100,7 @@
     } catch {
       window.__RCC_FX_STATE__ = {
         active: false,
-        reason: "WEBGL_UNAVAILABLE",
+        reason: "WEBGL_INIT_FAILED",
         bigModelsRemoved: true,
         bgMeshCount: 0,
         bgDotCount: 0,
@@ -158,12 +189,13 @@
         curGroup.add(new THREE.Mesh(g1, m1), new THREE.Mesh(g2, m2));
         curGroup.visible = false;
         curScene.add(curGroup);
-        window.addEventListener("pointermove", (e) => {
+        pointerHandler = (e) => {
           ptr.x = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
           ptr.y = -(e.clientY / Math.max(1, window.innerHeight)) * 2 + 1;
           ptr.active = true;
           ptr.hover = Boolean(e.target && e.target.closest && e.target.closest("a,button,[role='button']"));
-        }, { passive: true });
+        };
+        window.addEventListener("pointermove", pointerHandler, { passive: true });
       } catch {
         curRenderer = null;
       }
@@ -183,7 +215,8 @@
     let elapsed = 0;
     prevTime = performance.now();
 
-    const onResize = () => {
+    resizeHandler = () => {
+      if (shouldPause()) return;
       const w = Math.max(1, window.innerWidth);
       const h = Math.max(1, window.innerHeight);
       bgCam.aspect = w / h;
@@ -195,7 +228,7 @@
         curRenderer.setSize(w, h, false);
       }
     };
-    window.addEventListener("resize", onResize, { passive: true });
+    window.addEventListener("resize", resizeHandler, { passive: true });
 
     tickFn = (now) => {
       if (shouldPause()) {
@@ -246,6 +279,8 @@
       disposed = true;
       if (rafId) cancelAnimationFrame(rafId);
       rafId = 0;
+      if (resizeHandler) window.removeEventListener("resize", resizeHandler);
+      if (pointerHandler) window.removeEventListener("pointermove", pointerHandler);
       disposables.forEach((d) => d && d.dispose && d.dispose());
       bgRenderer.dispose();
       if (curRenderer) curRenderer.dispose();

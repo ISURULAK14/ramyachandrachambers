@@ -11,12 +11,16 @@
   let fallbackResizeHandler = null;
   let fallbackVisHandler = null;
   let fallbackTimer = 0;
+  let islandTimer = 0;
   let detailsUtilsRequested = false;
   let instantPageRequested = false;
 
-  // Load instant.page ONLY when Speculation Rules API is unsupported (e.g., iOS Safari / Firefox)
+  function isSaveDataEnabled() {
+    return Boolean(navigator.connection && navigator.connection.saveData);
+  }
+
   function initNavigationFallback() {
-    if (instantPageRequested) return;
+    if (instantPageRequested || isSaveDataEnabled()) return;
     const supportsSpecRules =
       typeof HTMLScriptElement !== "undefined" &&
       typeof HTMLScriptElement.supports === "function" &&
@@ -28,6 +32,10 @@
   }
 
   function stopCanvasFallback() {
+    if (islandTimer) {
+      clearTimeout(islandTimer);
+      islandTimer = 0;
+    }
     if (fallbackTimer) {
       clearTimeout(fallbackTimer);
       fallbackTimer = 0;
@@ -51,7 +59,7 @@
   }
 
   function startCanvasFallback() {
-    if (fallbackCanvas || reducedMQ.matches || !mobileMQ.matches) return;
+    if (fallbackCanvas || reducedMQ.matches || !mobileMQ.matches || isSaveDataEnabled()) return;
     const c = document.createElement("canvas");
     c.id = "rcc-mobile-snow-canvas";
     c.setAttribute("aria-hidden", "true");
@@ -71,19 +79,19 @@
     fallbackResizeHandler = resize;
     window.addEventListener("resize", fallbackResizeHandler, { passive: true });
 
-    const flakes = Array.from({ length: 40 }, () => ({
+    const flakes = Array.from({ length: 38 }, () => ({
       x: Math.random() * window.innerWidth,
       y: Math.random() * window.innerHeight,
       r: 1.2 + Math.random() * 2.2,
-      vy: 18 + Math.random() * 32,
+      vy: 18 + Math.random() * 30,
       vx: (Math.random() - 0.5) * 12,
       phase: Math.random() * Math.PI * 2,
-      alpha: 0.35 + Math.random() * 0.48
+      alpha: 0.35 + Math.random() * 0.45
     }));
 
     let prev = performance.now();
     const step = (now) => {
-      if (!fallbackCanvas || !mobileMQ.matches || reducedMQ.matches || document.hidden) {
+      if (!fallbackCanvas || !mobileMQ.matches || reducedMQ.matches || isSaveDataEnabled() || document.hidden) {
         fallbackRaf = 0;
         return;
       }
@@ -111,7 +119,7 @@
     };
 
     fallbackVisHandler = () => {
-      if (!document.hidden && fallbackCanvas && mobileMQ.matches && !reducedMQ.matches && !fallbackRaf) {
+      if (!document.hidden && fallbackCanvas && mobileMQ.matches && !reducedMQ.matches && !isSaveDataEnabled() && !fallbackRaf) {
         prev = performance.now();
         fallbackRaf = requestAnimationFrame(step);
       }
@@ -124,17 +132,18 @@
     const existingHost = document.getElementById("rcc-mobile-snow-host");
     const existingSnow = document.getElementById("rcc-mobile-snow");
 
-    if (!mobileMQ.matches || reducedMQ.matches) {
+    if (!mobileMQ.matches || reducedMQ.matches || isSaveDataEnabled()) {
       if (existingHost && existingHost.parentNode) existingHost.parentNode.removeChild(existingHost);
       if (existingSnow && existingSnow.parentNode) existingSnow.parentNode.removeChild(existingSnow);
       stopCanvasFallback();
-      return { mounted: false, engine: "none" };
+      return { mounted: false, engine: isSaveDataEnabled() ? "save-data-off" : "none" };
     }
 
     if (!existingSnow) {
       const host = existingHost || document.createElement("is-land");
       host.id = "rcc-mobile-snow-host";
       host.setAttribute("on:media", "(max-width: 768px) and (prefers-reduced-motion: no-preference)");
+      host.setAttribute("on:save-data", "false");
       host.setAttribute("aria-hidden", "true");
 
       const tpl = document.createElement("template");
@@ -146,7 +155,7 @@
 
       const sf = document.createElement("snow-fall");
       sf.id = "rcc-mobile-snow";
-      sf.setAttribute("count", "38");
+      sf.setAttribute("count", "36");
       sf.setAttribute("aria-hidden", "true");
 
       host.appendChild(tpl);
@@ -161,14 +170,19 @@
       return { mounted: true, engine: "11ty/is-land+zachleat/snow-fall" };
     }
 
-    // Guarantee snow-fall module loads on mobile even if is-land already hydrated
-    import("/assets/js/snow-fall.js?v=1").catch(() => {});
+    // Only dynamically import if is-land did not hydrate snow-fall within 300ms
+    if (islandTimer) clearTimeout(islandTimer);
+    islandTimer = setTimeout(() => {
+      if (!(window.customElements && window.customElements.get("snow-fall")) && mobileMQ.matches && !reducedMQ.matches && !isSaveDataEnabled()) {
+        import("/assets/js/snow-fall.js?v=1").catch(() => {});
+      }
+    }, 300);
 
     if (fallbackTimer) clearTimeout(fallbackTimer);
     fallbackTimer = setTimeout(() => {
       const upgraded = Boolean(window.customElements && window.customElements.get("snow-fall"));
-      const hasShadow = Boolean(document.getElementById("rcc-mobile-snow")?.shadowRoot);
-      if ((!upgraded || !hasShadow) && mobileMQ.matches && !reducedMQ.matches) {
+      const hasShadow = Boolean(document.getElementById("rcc-mobile-snow") && document.getElementById("rcc-mobile-snow").shadowRoot);
+      if ((!upgraded || !hasShadow) && mobileMQ.matches && !reducedMQ.matches && !isSaveDataEnabled()) {
         const h = document.getElementById("rcc-mobile-snow-host");
         if (h && h.parentNode) h.parentNode.removeChild(h);
         startCanvasFallback();
@@ -177,49 +191,65 @@
           window.__RCC_MOBILE_STATE__.snowEngine = "canvas-2d-fallback";
         }
       }
-    }, 1200);
+    }, 1250);
 
     return { mounted: true, engine: "11ty/is-land+zachleat/snow-fall" };
   }
 
   function removeRibbonCalculatorButtons() {
     let removed = 0;
-    const selectors = [
-      '[class*="dock"]',
-      '[class*="ribbon"]',
-      '[class*="thumb"]',
-      '[class*="bottom-bar"]',
-      '[class*="mobile-bar"]',
-      '[class*="mobile-cta"]',
-      '[class*="sticky-bar"]',
-      '[class*="sticky-cta"]',
-      '[class*="quick-bar"]',
-      '[class*="floating-cta"]',
-      '[id*="dock"]',
-      '[id*="ribbon"]'
+    const removeCtrl = (ctrl, container) => {
+      const li = ctrl.closest("li");
+      if (li && li.children.length === 1 && container.contains(li)) {
+        li.remove();
+      } else {
+        ctrl.remove();
+      }
+      removed += 1;
+    };
+
+    const isCalcControl = (ctrl) => {
+      const href = (ctrl.getAttribute("href") || "").toLowerCase();
+      const text = (ctrl.textContent || "").toLowerCase();
+      const aria = (ctrl.getAttribute("aria-label") || "").toLowerCase();
+      return (
+        href.includes("calculator") ||
+        text.includes("calculator") ||
+        text.includes("stamp duty") ||
+        aria.includes("calculator")
+      );
+    };
+
+    // 1. Named static ribbon / dock containers
+    const namedSel = [
+      '[class*="dock"]', '[class*="ribbon"]', '[class*="thumb"]',
+      '[class*="bottom-bar"]', '[class*="mobile-bar"]', '[class*="mobile-cta"]',
+      '[class*="sticky-bar"]', '[class*="sticky-cta"]', '[class*="quick-bar"]',
+      '[class*="floating-cta"]', '[id*="dock"]', '[id*="ribbon"]'
     ].join(", ");
 
-    document.querySelectorAll(selectors).forEach((container) => {
+    document.querySelectorAll(namedSel).forEach((container) => {
       container.querySelectorAll("a, button").forEach((ctrl) => {
-        const href = (ctrl.getAttribute("href") || "").toLowerCase();
-        const text = (ctrl.textContent || "").toLowerCase();
-        const aria = (ctrl.getAttribute("aria-label") || "").toLowerCase();
-        if (
-          href.includes("calculator") ||
-          text.includes("calculator") ||
-          text.includes("stamp duty") ||
-          aria.includes("calculator")
-        ) {
-          const li = ctrl.closest("li");
-          if (li && li.children.length === 1 && container.contains(li)) {
-            li.remove();
-          } else {
-            ctrl.remove();
-          }
-          removed += 1;
-        }
+        if (isCalcControl(ctrl)) removeCtrl(ctrl, container);
       });
     });
+
+    // 2. Any computed fixed/sticky bar outside header dropdowns
+    document.querySelectorAll("a, button").forEach((ctrl) => {
+      if (!ctrl.isConnected || !isCalcControl(ctrl)) return;
+      let cur = ctrl.parentElement;
+      while (cur && cur !== document.body) {
+        const cls = `${cur.className || ""} ${cur.id || ""}`.toLowerCase();
+        if (cls.includes("dropdown")) break;
+        const pos = getComputedStyle(cur).position;
+        if (pos === "fixed" || pos === "sticky") {
+          removeCtrl(ctrl, cur);
+          break;
+        }
+        cur = cur.parentElement;
+      }
+    });
+
     return removed;
   }
 
@@ -249,7 +279,6 @@
         collapsedCount += 1;
         return;
       }
-      // Preserve all blocks containing client contact details or maps
       if (box.querySelector('a[href^="tel:"], a[href^="mailto:"], a[href*="wa.me"], iframe')) return;
 
       const directPs = Array.from(box.children).filter(
@@ -289,6 +318,7 @@
     const snow = syncMobileSnow();
     window.__RCC_MOBILE_STATE__ = {
       active: Boolean(mobileMQ.matches),
+      saveData: isSaveDataEnabled(),
       snowMounted: snow.mounted,
       snowEngine: snow.engine,
       collapsedBlocks,
@@ -306,12 +336,14 @@
   } else {
     syncAll();
   }
+  window.addEventListener("load", () => {
+    const extra = removeRibbonCalculatorButtons();
+    if (window.__RCC_MOBILE_STATE__ && extra > 0) {
+      window.__RCC_MOBILE_STATE__.ribbonCalcRemoved += extra;
+    }
+  }, { once: true, passive: true });
 
-  if (typeof mobileMQ.addEventListener === "function") {
-    mobileMQ.addEventListener("change", syncAll);
-  }
-  if (typeof reducedMQ.addEventListener === "function") {
-    reducedMQ.addEventListener("change", syncAll);
-  }
+  if (typeof mobileMQ.addEventListener === "function") mobileMQ.addEventListener("change", syncAll);
+  if (typeof reducedMQ.addEventListener === "function") reducedMQ.addEventListener("change", syncAll);
   window.addEventListener("pagehide", stopCanvasFallback, { once: true });
 })();

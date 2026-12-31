@@ -48,7 +48,13 @@
 
 /* RCC_STATIC_FIXED_HEADER_SYNC */
 (() => {
+  if (window.__RCC_JADE_HEADER_LOCK_INIT__) return;
+  window.__RCC_JADE_HEADER_LOCK_INIT__ = true;
+
   let lastH = 0;
+  let ro = null;
+  let mo = null;
+
   const applyLock = (hdr) => {
     if (!hdr) return;
     hdr.classList.remove("header-hidden", "nav-hidden", "is-hidden", "hide-header");
@@ -73,15 +79,12 @@
     if (!hdr) return;
     applyLock(hdr);
 
-    if (typeof ResizeObserver !== "undefined") {
-      const ro = new ResizeObserver(() => applyLock(hdr));
+    if (!ro && typeof ResizeObserver !== "undefined") {
+      ro = new ResizeObserver(() => applyLock(hdr));
       ro.observe(hdr);
-    } else {
-      window.addEventListener("resize", () => applyLock(hdr), { passive: true });
     }
-
-    if (typeof MutationObserver !== "undefined") {
-      const mo = new MutationObserver(() => {
+    if (!mo && typeof MutationObserver !== "undefined") {
+      mo = new MutationObserver(() => {
         if (
           hdr.classList.contains("header-hidden") ||
           hdr.classList.contains("nav-hidden") ||
@@ -95,10 +98,16 @@
     }
   };
 
+  const teardown = () => {
+    if (ro) { ro.disconnect(); ro = null; }
+    if (mo) { mo.disconnect(); mo = null; }
+  };
+
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", initLock, { once: true });
   } else {
     initLock();
   }
-  window.addEventListener("load", initLock, { passive: true });
+  window.addEventListener("load", initLock, { once: true, passive: true });
+  window.addEventListener("pagehide", teardown, { once: true });
 })();
