@@ -1,34 +1,48 @@
-/*! instant.page v5.2.0 - (C) 2019-2023 Alexandre Dieulot - https://instant.page/license */
+/*! instant.page v5.2.0 - (C) 2019-2025 Alexandre Dieulot - https://instant.page/license */
 
 let _chromiumMajorVersionInUserAgent = null
+  , _speculationRulesType
   , _allowQueryString
   , _allowExternalLinks
   , _useWhitelist
   , _delayOnHover = 65
-  , _lastTouchTimestamp
+  , _lastTouchstartEvent
   , _mouseoverTimer
   , _preloadedList = new Set()
-
-const DELAY_TO_NOT_BE_CONSIDERED_A_TOUCH_INITIATED_ACTION = 1111
 
 init()
 
 function init() {
-  const isSupported = document.createElement('link').relList.supports('prefetch')
-  // instant.page is meant to be loaded with <script type=module>
-  // (though sometimes webmasters load it as a regular script).
-  // So it’s normally executed (and must not cause JavaScript errors) in:
-  // - Chromium 61+
-  // - Gecko in Firefox 60+
-  // - WebKit in Safari 10.1+ (iOS 10.3+, macOS 10.10+)
-  //
-  // The check above used to check for IntersectionObserverEntry.isIntersecting
-  // but module scripts support implies this compatibility — except in Safari
-  // 10.1–12.0, but this prefetch check takes care of it.
+  const supportChecksRelList = document.createElement('link').relList
 
-  if (!isSupported) {
+  const supportsPrefetch = supportChecksRelList.supports('prefetch')
+  if (!supportsPrefetch) {
     return
   }
+
+  const chromium100Check = 'throwIfAborted' in AbortSignal.prototype // Chromium 100+, Safari 15.4+, Firefox 97+
+  const firefox115AndSafari17_0Check = supportChecksRelList.supports('modulepreload') // Firefox 115+, Safari 17.0+, Chromium 66+
+  const safari15_4AndFirefox116Check = Intl.PluralRules && 'selectRange' in Intl.PluralRules.prototype // Safari 15.4+, Firefox 116+, Chromium 106+
+  const firefox115AndSafari15_4Check = firefox115AndSafari17_0Check || safari15_4AndFirefox116Check
+  const isBrowserSupported = chromium100Check && firefox115AndSafari15_4Check
+  if (!isBrowserSupported) {
+    return
+  }
+  // In order to lessen maintenance and unnoticed bugs we only support:
+  // - Chromium ⩾ 100 — UC Browser 14
+  // - Gecko as in Firefox ⩾ 115 — last version supported on Windows 7
+  // - WebKit as in Safari ⩾ 15.4 — last major WebKit version supported on iPhone 6s & 7
+  //
+  // WebKit doesn’t support prefetch anyway, but instant.page might
+  // eventually drop this requirement by providing an option for
+  // fetch()-based preloading.
+  //
+  // Additionally, instant.page should not cause JavaScript errors in:
+  // - Chromium ⩾ 61
+  // - Gecko as in Firefox ⩾ 60
+  // - WebKit as in Safari ⩾ 10.1 (iOS ⩾ 10.3 and macOS ⩾ 10.10)
+  // Browser engines older than that don’t support <script type=module>
+  // and thus don’t load instant.page at all.
 
   const handleVaryAcceptHeader = 'instantVaryAccept' in document.body.dataset || 'Shopify' in window
   // The `Vary: Accept` header when received in Chromium 79–109 makes prefetches
@@ -53,80 +67,96 @@ function init() {
     return
   }
 
-  const mousedownShortcut = 'instantMousedownShortcut' in document.body.dataset
+  _speculationRulesType = 'none'
+  if (HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) {
+    const speculationRulesConfig = document.body.dataset.instantSpecrules
+    if (speculationRulesConfig == 'prerender') {
+      _speculationRulesType = 'prerender'
+    } else if (speculationRulesConfig != 'no') {
+      _speculationRulesType = 'prefetch'
+    }
+  }
+
+  const useMousedownShortcut = 'instantMousedownShortcut' in document.body.dataset
   _allowQueryString = 'instantAllowQueryString' in document.body.dataset
   _allowExternalLinks = 'instantAllowExternalLinks' in document.body.dataset
   _useWhitelist = 'instantWhitelist' in document.body.dataset
+
+  let preloadOnMousedown = false
+  let preloadOnlyOnMousedown = false
+  let preloadWhenVisible = false
+  if ('instantIntensity' in document.body.dataset) {
+    const intensityParameter = document.body.dataset.instantIntensity
+
+    if (intensityParameter == 'mousedown' && !useMousedownShortcut) {
+      preloadOnMousedown = true
+    }
+
+    if (intensityParameter == 'mousedown-only' && !useMousedownShortcut) {
+      preloadOnMousedown = true
+      preloadOnlyOnMousedown = true
+    }
+
+    if (intensityParameter == 'viewport') {
+      const isOnSmallScreen = document.documentElement.clientWidth * document.documentElement.clientHeight < 450000
+      // Smartphones are the most likely to have a slow connection, and
+      // their small screen size limits the number of links (and thus
+      // server load).
+      //
+      // Foldable phones (being expensive as of 2023), tablets and PCs
+      // generally have a decent connection, and a big screen displaying
+      // more links that would put more load on the server.
+      //
+      // iPhone 14 Pro Max (want): 430×932 = 400 760
+      // Samsung Galaxy S22 Ultra with display size set to 80% (want):
+      // 450×965 = 434 250
+      // Small tablet (don’t want): 600×960 = 576 000
+      // Those number are virtual screen size, the viewport (used for
+      // the check above) will be smaller with the browser’s interface.
+
+      const isNavigatorConnectionSaveDataEnabled = navigator.connection && navigator.connection.saveData
+      const isNavigatorConnectionLike2g = navigator.connection && navigator.connection.effectiveType && navigator.connection.effectiveType.includes('2g')
+      const isNavigatorConnectionAdequate = !isNavigatorConnectionSaveDataEnabled && !isNavigatorConnectionLike2g
+
+      if (isOnSmallScreen && isNavigatorConnectionAdequate) {
+        preloadWhenVisible = true
+      }
+    }
+
+    if (intensityParameter == 'viewport-all') {
+      preloadWhenVisible = true
+    }
+
+    const intensityAsInteger = parseInt(intensityParameter)
+    if (!isNaN(intensityAsInteger)) {
+      _delayOnHover = intensityAsInteger
+    }
+  }
 
   const eventListenersOptions = {
     capture: true,
     passive: true,
   }
 
-  let useMousedown = false
-  let useMousedownOnly = false
-  let useViewport = false
-  if ('instantIntensity' in document.body.dataset) {
-    const intensity = document.body.dataset.instantIntensity
-
-    if (intensity.startsWith('mousedown')) {
-      useMousedown = true
-      if (intensity == 'mousedown-only') {
-        useMousedownOnly = true
-      }
-    }
-    else if (intensity.startsWith('viewport')) {
-      const isNavigatorConnectionSaveDataEnabled = navigator.connection && navigator.connection.saveData
-      const isNavigatorConnectionLike2g = navigator.connection && navigator.connection.effectiveType && navigator.connection.effectiveType.includes('2g')
-      if (!isNavigatorConnectionSaveDataEnabled && !isNavigatorConnectionLike2g) {
-        if (intensity == "viewport") {
-          if (document.documentElement.clientWidth * document.documentElement.clientHeight < 450000) {
-            useViewport = true
-            // Smartphones are the most likely to have a slow connection, and
-            // their small screen size limits the number of links (and thus
-            // server load).
-            //
-            // Foldable phones (being expensive as of 2023), tablets and PCs
-            // generally have a decent connection, and a big screen displaying
-            // more links that would put more load on the server.
-            //
-            // iPhone 14 Pro Max (want): 430×932 = 400 760
-            // Samsung Galaxy S22 Ultra with display size set to 80% (want):
-            // 450×965 = 434 250
-            // Small tablet (don’t want): 600×960 = 576 000
-            // Those number are virtual screen size, the viewport (used for
-            // the check above) will be smaller with the browser’s interface.
-          }
-        }
-        else if (intensity == "viewport-all") {
-          useViewport = true
-        }
-      }
-    }
-    else {
-      const milliseconds = parseInt(intensity)
-      if (!isNaN(milliseconds)) {
-        _delayOnHover = milliseconds
-      }
-    }
+  if (preloadOnlyOnMousedown) {
+    document.addEventListener('touchstart', touchstartEmptyListener, eventListenersOptions)
   }
-
-  if (!useMousedownOnly) {
+  else {
     document.addEventListener('touchstart', touchstartListener, eventListenersOptions)
   }
 
-  if (!useMousedown) {
+  if (!preloadOnMousedown) {
     document.addEventListener('mouseover', mouseoverListener, eventListenersOptions)
   }
-  else if (!mousedownShortcut) {
-      document.addEventListener('mousedown', mousedownListener, eventListenersOptions)
-  }
 
-  if (mousedownShortcut) {
+  if (preloadOnMousedown) {
+    document.addEventListener('mousedown', mousedownListener, eventListenersOptions)
+  }
+  if (useMousedownShortcut) {
     document.addEventListener('mousedown', mousedownShortcutListener, eventListenersOptions)
   }
 
-  if (useViewport) {
+  if (preloadWhenVisible) {
     let requestIdleCallbackOrFallback = window.requestIdleCallback
     // Safari has no support as of 16.3: https://webkit.org/b/164193
     if (!requestIdleCallbackOrFallback) {
@@ -163,10 +193,7 @@ function init() {
 }
 
 function touchstartListener(event) {
-  _lastTouchTimestamp = performance.now()
-  // Chrome on Android triggers mouseover before touchcancel, so
-  // `_lastTouchTimestamp` must be assigned on touchstart to be measured
-  // on mouseover.
+  _lastTouchstartEvent = event
 
   const anchorElement = event.target.closest('a')
 
@@ -177,8 +204,13 @@ function touchstartListener(event) {
   preload(anchorElement.href, 'high')
 }
 
+function touchstartEmptyListener(event) {
+  _lastTouchstartEvent = event
+}
+
 function mouseoverListener(event) {
-  if (performance.now() - _lastTouchTimestamp < DELAY_TO_NOT_BE_CONSIDERED_A_TOUCH_INITIATED_ACTION) {
+  if (isEventLikelyTriggeredByTouch(event)) {
+    // This avoids uselessly adding a mouseout event listener and setting a timer.
     return
   }
 
@@ -200,11 +232,20 @@ function mouseoverListener(event) {
 
   _mouseoverTimer = setTimeout(() => {
     preload(anchorElement.href, 'high')
-    _mouseoverTimer = undefined
+    _mouseoverTimer = null
   }, _delayOnHover)
 }
 
 function mousedownListener(event) {
+  if (isEventLikelyTriggeredByTouch(event)) {
+    // When preloading only on mousedown, not touch, we need to stop there
+    // because touches send compatibility mouse events including mousedown.
+    //
+    // (When preloading on touchstart, instructions below this block would
+    // have no effect.)
+    return
+  }
+
   const anchorElement = event.target.closest('a')
 
   if (!isPreloadable(anchorElement)) {
@@ -221,12 +262,16 @@ function mouseoutListener(event) {
 
   if (_mouseoverTimer) {
     clearTimeout(_mouseoverTimer)
-    _mouseoverTimer = undefined
+    _mouseoverTimer = null
   }
 }
 
 function mousedownShortcutListener(event) {
-  if (performance.now() - _lastTouchTimestamp < DELAY_TO_NOT_BE_CONSIDERED_A_TOUCH_INITIATED_ACTION) {
+  if (isEventLikelyTriggeredByTouch(event)) {
+    // Due to a high potential for complications with this mousedown shortcut
+    // combined with other parties’ JavaScript code, we don’t want it to run
+    // at all on touch devices, even though mousedown and click are triggered
+    // at almost the same time on touch.
     return
   }
 
@@ -252,6 +297,57 @@ function mousedownShortcutListener(event) {
   anchorElement.dispatchEvent(customEvent)
 }
 
+function isEventLikelyTriggeredByTouch(event) {
+  // Touch devices fire “mouseover” and “mousedown” (and other) events after
+  // a touch for compatibility reasons.
+  // This function checks if it’s likely that we’re dealing with such an event.
+
+  if (!_lastTouchstartEvent || !event) {
+    return false
+  }
+
+  if (event.target != _lastTouchstartEvent.target) {
+    return false
+  }
+
+  const now = event.timeStamp
+  // Chromium (tested Chrome 95 and 122 on Android) sometimes uses the same
+  // event.timeStamp value in touchstart, mouseover, and mousedown.
+  // Testable in test/extras/delay-not-considered-touch.html
+  // This is okay for our purpose: two equivalent timestamps will be less
+  // than the max duration, which means they’re related events.
+  // TODO: fill/find Chromium bug
+  const durationBetweenLastTouchstartAndNow = now - _lastTouchstartEvent.timeStamp
+
+  const MAX_DURATION_TO_BE_CONSIDERED_TRIGGERED_BY_TOUCHSTART = 2500
+  // How long after a touchstart event can a simulated mouseover/mousedown event fire?
+  // /test/extras/delay-not-considered-touch.html tries to answer that question.
+  // I saw up to 1450 ms on an overwhelmed Samsung Galaxy S2.
+  // On the other hand, how soon can an unrelated mouseover event happen after an unrelated touchstart?
+  // Meaning the user taps a link, then grabs their pointing device and clicks another/the same link.
+  // That scenario could occur if a user taps a link, thinks it hasn’t worked, and thus fall back to their pointing device.
+  // I do that in about 1200 ms on a Chromebook. In which case this function returns a false positive.
+  // False positives are okay, as this function is only used to decide to abort handling mouseover/mousedown/mousedownShortcut.
+  // False negatives could lead to unforeseen state, particularly in mousedownShortcutListener.
+
+  return durationBetweenLastTouchstartAndNow < MAX_DURATION_TO_BE_CONSIDERED_TRIGGERED_BY_TOUCHSTART
+
+  // TODO: Investigate if pointer events could be used.
+  // https://developer.mozilla.org/en-US/docs/Web/API/PointerEvent/pointerType
+
+  // TODO: Investigate if InputDeviceCapabilities could be used to make it
+  // less hacky on Chromium browsers.
+  // https://developer.mozilla.org/en-US/docs/Web/API/InputDeviceCapabilities_API
+  // https://wicg.github.io/input-device-capabilities/
+  // Needs careful reading of the spec and tests (notably, what happens with a
+  // mouse connected to an Android or iOS smartphone?) to make sure it’s solid.
+  // Also need to judge if WebKit could implement it differently, as they
+  // don’t mind doing when a spec gives room to interpretation.
+  // It seems to work well on Chrome on ChromeOS.
+
+  // TODO: Consider using event screen position as another heuristic.
+}
+
 function isPreloadable(anchorElement) {
   if (!anchorElement || !anchorElement.href) {
     return
@@ -264,7 +360,7 @@ function isPreloadable(anchorElement) {
   if (anchorElement.origin != location.origin) {
     let allowed = _allowExternalLinks || 'instant' in anchorElement.dataset
     if (!allowed || !_chromiumMajorVersionInUserAgent) {
-      // Chromium-only: see comment on “restrictive prefetch”
+      // Chromium-only: see comment on “restrictive prefetch” and “cross-site speculation rules prefetch”
       return
     }
   }
@@ -297,6 +393,34 @@ function preload(url, fetchPriority = 'auto') {
     return
   }
 
+  if (_speculationRulesType != 'none') {
+    preloadUsingSpeculationRules(url)
+  } else {
+    preloadUsingLinkElement(url, fetchPriority)
+  }
+
+  _preloadedList.add(url)
+}
+
+function preloadUsingSpeculationRules(url) {
+  const scriptElement = document.createElement('script')
+  scriptElement.type = 'speculationrules'
+
+  scriptElement.textContent = JSON.stringify({
+    [_speculationRulesType]: [{
+      source: 'list',
+      urls: [url]
+    }]
+  })
+
+  // When using speculation rules, cross-site prefetch is supported, but will
+  // only work if the user has no cookies for the destination site. The
+  // prefetch will not be sent, if the user does have such cookies.
+
+  document.head.appendChild(scriptElement)
+}
+
+function preloadUsingLinkElement(url, fetchPriority = 'auto') {
   const linkElement = document.createElement('link')
   linkElement.rel = 'prefetch'
   linkElement.href = url
@@ -325,6 +449,4 @@ function preload(url, fetchPriority = 'auto') {
   // event, but might be bad when prefetching every link in the viewport.
 
   document.head.appendChild(linkElement)
-
-  _preloadedList.add(url)
 }

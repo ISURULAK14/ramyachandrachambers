@@ -14,9 +14,14 @@
   let islandTimer = 0;
   let detailsUtilsRequested = false;
   let instantPageRequested = false;
+  let lozadRequested = false;
 
   function isSaveDataEnabled() {
     return Boolean(navigator.connection && navigator.connection.saveData);
+  }
+
+  function removeCursorCanvases() {
+    document.querySelectorAll("#rcc-three-cursor").forEach((el) => el.remove());
   }
 
   function initNavigationFallback() {
@@ -28,6 +33,25 @@
     if (!supportsSpecRules) {
       instantPageRequested = true;
       import("/assets/js/instantpage.js?v=1").catch(() => {});
+    }
+  }
+
+  function optimizeMobileMedia() {
+    if (!mobileMQ.matches) return;
+    document.querySelectorAll("img").forEach((img) => {
+      if (img.getAttribute("fetchpriority") === "high") return;
+      if (!img.hasAttribute("loading")) img.setAttribute("loading", "lazy");
+      if (!img.hasAttribute("decoding")) img.setAttribute("decoding", "async");
+    });
+    const lazyTargets = document.querySelectorAll(".lozad, [data-src]");
+    if (lazyTargets.length > 0 && !lozadRequested) {
+      lozadRequested = true;
+      import("/assets/js/lozad.es.js?v=1")
+        .then((mod) => {
+          const fn = mod && (mod.default || mod.lozad);
+          if (typeof fn === "function") fn(lazyTargets).observe();
+        })
+        .catch(() => {});
     }
   }
 
@@ -79,7 +103,7 @@
     fallbackResizeHandler = resize;
     window.addEventListener("resize", fallbackResizeHandler, { passive: true });
 
-    const flakes = Array.from({ length: 38 }, () => ({
+    const flakes = Array.from({ length: 36 }, () => ({
       x: Math.random() * window.innerWidth,
       y: Math.random() * window.innerHeight,
       r: 1.2 + Math.random() * 2.2,
@@ -160,7 +184,7 @@
 
       const sf = document.createElement("snow-fall");
       sf.id = "rcc-mobile-snow";
-      sf.setAttribute("count", "36");
+      sf.setAttribute("count", "34");
       sf.setAttribute("aria-hidden", "true");
 
       host.appendChild(tpl);
@@ -175,7 +199,6 @@
       return { mounted: true, engine: "11ty/is-land+zachleat/snow-fall" };
     }
 
-    // Only dynamically import if is-land did not hydrate snow-fall within 300ms
     if (islandTimer) clearTimeout(islandTimer);
     islandTimer = setTimeout(() => {
       if (!(window.customElements && window.customElements.get("snow-fall")) && mobileMQ.matches && !reducedMQ.matches && !isSaveDataEnabled()) {
@@ -186,7 +209,8 @@
     if (fallbackTimer) clearTimeout(fallbackTimer);
     fallbackTimer = setTimeout(() => {
       const upgraded = Boolean(window.customElements && window.customElements.get("snow-fall"));
-      const hasShadow = Boolean(document.getElementById("rcc-mobile-snow") && document.getElementById("rcc-mobile-snow").shadowRoot);
+      const snowEl = document.getElementById("rcc-mobile-snow");
+      const hasShadow = Boolean(snowEl && snowEl.shadowRoot);
       if ((!upgraded || !hasShadow) && mobileMQ.matches && !reducedMQ.matches && !isSaveDataEnabled()) {
         const h = document.getElementById("rcc-mobile-snow-host");
         if (h && h.parentNode) h.parentNode.removeChild(h);
@@ -225,7 +249,6 @@
       );
     };
 
-    // 1. Named static ribbon / dock containers
     const namedSel = [
       '[class*="dock"]', '[class*="ribbon"]', '[class*="thumb"]',
       '[class*="bottom-bar"]', '[class*="mobile-bar"]', '[class*="mobile-cta"]',
@@ -239,7 +262,6 @@
       });
     });
 
-    // 2. Any computed fixed/sticky bar outside header dropdowns
     document.querySelectorAll("a, button").forEach((ctrl) => {
       if (!ctrl.isConnected || !isCalcControl(ctrl)) return;
       let cur = ctrl.parentElement;
@@ -256,6 +278,109 @@
     });
 
     return removed;
+  }
+
+  function syncMobileContactUI() {
+    const existingCard = document.getElementById("rcc-mobile-contact-card");
+    const existingBar = document.getElementById("rcc-mobile-bottom-bar");
+
+    if (!mobileMQ.matches) {
+      if (existingCard) existingCard.remove();
+      if (existingBar) existingBar.remove();
+      return { cardMounted: false, bottomBarMounted: false };
+    }
+
+    // 1. High-visibility above-the-fold Direct Contact Card
+    if (!existingCard) {
+      const mainEl = document.querySelector("main");
+      if (mainEl) {
+        const card = document.createElement("aside");
+        card.id = "rcc-mobile-contact-card";
+        card.setAttribute("aria-label", "Direct Chambers Contact");
+
+        const title = document.createElement("p");
+        title.className = "rcc-mc-title";
+        title.textContent = "Direct Contact · Matara Fort & Kamburugamuwa";
+        card.appendChild(title);
+
+        const grid = document.createElement("div");
+        grid.className = "rcc-mc-actions";
+
+        const links = [
+          { label: "Call Chambers", val: "+94 41 223 9429", href: "tel:+94412239429", cls: "rcc-mc-btn rcc-mc-btn-primary", blank: false },
+          { label: "WhatsApp", val: "+94 71 423 6429", href: "https://wa.me/94714236429", cls: "rcc-mc-btn rcc-mc-btn-secondary", blank: true },
+          { label: "Email", val: "ramyachandra@sltnet.lk", href: "mailto:ramyachandra@sltnet.lk", cls: "rcc-mc-btn rcc-mc-btn-secondary", blank: false }
+        ];
+
+        for (const item of links) {
+          const a = document.createElement("a");
+          a.className = item.cls;
+          a.href = item.href;
+          if (item.blank) {
+            a.target = "_blank";
+            a.rel = "noopener noreferrer";
+          }
+          const s1 = document.createElement("span");
+          s1.textContent = item.label;
+          const s2 = document.createElement("span");
+          s2.className = "rcc-mc-val";
+          s2.textContent = item.val;
+          a.append(s1, s2);
+          grid.appendChild(a);
+        }
+
+        card.appendChild(grid);
+
+        const hero = mainEl.querySelector(".hero, .faq-header-hero, section:first-of-type");
+        if (hero && hero.parentNode) {
+          hero.insertAdjacentElement("afterend", card);
+        } else {
+          mainEl.prepend(card);
+        }
+      }
+    }
+
+    // 2. Clean 3-button static bottom contact bar (only if no existing visible fixed bottom dock)
+    let hasExternalDock = false;
+    document.querySelectorAll('[class*="dock"], [class*="thumb-zone"], [class*="bottom-bar"], [class*="mobile-bar"]').forEach((el) => {
+      if (el.id === "rcc-mobile-bottom-bar") return;
+      const st = getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      if (st.display !== "none" && st.visibility !== "hidden" && st.position === "fixed" && r.height > 20 && r.bottom >= window.innerHeight - 20) {
+        hasExternalDock = true;
+      }
+    });
+
+    if (!hasExternalDock && !existingBar) {
+      const bar = document.createElement("nav");
+      bar.id = "rcc-mobile-bottom-bar";
+      bar.setAttribute("aria-label", "Quick Contact");
+
+      const items = [
+        { text: "Call", href: "tel:+94412239429", cls: "rcc-mb-primary", blank: false },
+        { text: "WhatsApp", href: "https://wa.me/94714236429", cls: "", blank: true },
+        { text: "Email", href: "mailto:ramyachandra@sltnet.lk", cls: "", blank: false }
+      ];
+      for (const it of items) {
+        const a = document.createElement("a");
+        a.href = it.href;
+        a.textContent = it.text;
+        if (it.cls) a.className = it.cls;
+        if (it.blank) {
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+        }
+        bar.appendChild(a);
+      }
+      document.body.appendChild(bar);
+    } else if (hasExternalDock && existingBar) {
+      existingBar.remove();
+    }
+
+    return {
+      cardMounted: Boolean(document.getElementById("rcc-mobile-contact-card")),
+      bottomBarMounted: Boolean(document.getElementById("rcc-mobile-bottom-bar") || hasExternalDock)
+    };
   }
 
   function syncMobileDisclosures() {
@@ -276,7 +401,7 @@
 
     let collapsedCount = 0;
     const skipSelector =
-      "header, footer, nav, form, details, #contact, .office-card, .residence-card, .contact-section, .hero, .hero-content, .faq-item";
+      "header, footer, nav, form, details, #contact, #rcc-mobile-contact-card, .office-card, .residence-card, .contact-section, .hero, .hero-content, .faq-item";
 
     document.querySelectorAll("main section, main article, main .glass-panel, main .service-card").forEach((box) => {
       if (box.matches(skipSelector) || box.closest(skipSelector)) return;
@@ -289,7 +414,10 @@
       const directPs = Array.from(box.children).filter(
         (el) => el.tagName === "P" && (el.textContent || "").trim().length > 40
       );
-      if (directPs.length >= 3) {
+      const totalLen = directPs.reduce((acc, el) => acc + (el.textContent || "").trim().length, 0);
+      const foldFrom = directPs.length >= 3 ? 2 : (directPs.length === 2 && totalLen > 280 ? 1 : -1);
+
+      if (foldFrom !== -1) {
         const wrap = document.createElement("details-utils");
         wrap.className = "rcc-mobile-utils";
         wrap.setAttribute("animate", "");
@@ -300,8 +428,8 @@
         sum.textContent = "Read more";
         det.appendChild(sum);
 
-        box.insertBefore(wrap, directPs[2]);
-        for (let i = 2; i < directPs.length; i++) {
+        box.insertBefore(wrap, directPs[foldFrom]);
+        for (let i = foldFrom; i < directPs.length; i++) {
           det.appendChild(directPs[i]);
         }
         wrap.appendChild(det);
@@ -317,8 +445,11 @@
   }
 
   function syncAll() {
+    removeCursorCanvases();
     initNavigationFallback();
+    optimizeMobileMedia();
     const ribbonCalcRemoved = removeRibbonCalculatorButtons();
+    const contactUI = syncMobileContactUI();
     const collapsedBlocks = syncMobileDisclosures();
     const snow = syncMobileSnow();
     window.__RCC_MOBILE_STATE__ = {
@@ -328,6 +459,9 @@
       snowEngine: snow.engine,
       collapsedBlocks,
       ribbonCalcRemoved,
+      contactCardMounted: contactUI.cardMounted,
+      bottomBarMounted: contactUI.bottomBarMounted,
+      cursorRemoved: !document.getElementById("rcc-three-cursor"),
       speculationRulesNative: Boolean(
         typeof HTMLScriptElement !== "undefined" &&
         typeof HTMLScriptElement.supports === "function" &&
@@ -342,6 +476,7 @@
     syncAll();
   }
   window.addEventListener("load", () => {
+    removeCursorCanvases();
     const extra = removeRibbonCalculatorButtons();
     if (window.__RCC_MOBILE_STATE__ && extra > 0) {
       window.__RCC_MOBILE_STATE__.ribbonCalcRemoved += extra;

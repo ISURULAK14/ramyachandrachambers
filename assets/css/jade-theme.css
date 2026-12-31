@@ -348,3 +348,6 @@ html body footer .footer-legal {
   padding-top: 0 !important;
   border-top: none !important;
 }
+
+/* RCC_CURSOR_REMOVED_GUARD */
+#rcc-three-cursor { display: none !important; }

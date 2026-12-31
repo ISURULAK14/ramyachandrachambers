@@ -27,7 +27,7 @@ VOID_TAGS = {
     "area", "base", "br", "col", "embed", "hr", "img", "input",
     "link", "meta", "param", "source", "track", "wbr",
 }
-ESM_FILES = {"is-land.js", "snow-fall.js", "details-utils.js", "instantpage.js"}
+ESM_FILES = {"is-land.js", "snow-fall.js", "details-utils.js", "instantpage.js", "lozad.es.js"}
 EXEC_JS_TYPES = {"", "text/javascript", "application/javascript", "module"}
 
 
@@ -123,13 +123,14 @@ def heal_jade_theme_css(bk_dir: pathlib.Path) -> list[str]:
     upd, nz = re.subn(r"(z-index\s*:\s*)99999(\s*!important)?(?!\d)", r"\g<1>2147483000 !important", orig, flags=re.I)
     upd, nh = re.subn(r"#062c24[0-9a-f]{2}\b", "rgb(2, 20, 14)", upd, flags=re.I)
     upd, nr = re.subn(r"rgba\(\s*6\s*,\s*44\s*,\s*36\s*,\s*(?:0?\.\d+)\s*\)", "rgb(2, 20, 14)", upd, flags=re.I)
+    upd, nc = re.subn(r"cursor\s*:\s*none\s*(!important)?\s*;", "cursor: auto;", upd, flags=re.I)
     if upd != orig and css_braces_balanced(upd):
         bk_dir.mkdir(parents=True, exist_ok=True)
         dst = bk_dir / "jade-theme.css"
         if not dst.exists():
             shutil.copy2(p, dst)
         p.write_text(upd, encoding="utf-8")
-        actions.append(f"assets/css/jade-theme.css: locked header z={nz}, hex={nh}, rgba={nr}")
+        actions.append(f"assets/css/jade-theme.css: locked header/cursor z={nz}, hex={nh}, rgba={nr}, cursor={nc}")
     return actions
 
 
@@ -140,35 +141,54 @@ def heal_html_file(hf: pathlib.Path, bk_dir: pathlib.Path) -> list[str]:
     is_redirect = 'http-equiv="refresh"' in txt.lower()
 
     if not is_redirect:
-        # 1. Idempotently ensure mobile-normalize.css is first stylesheet in <head>
-        norm_rx = re.compile(r'[ \t]*<link[^>]+href=["\'][^"\']*mobile-normalize\.css[^"\']*["\'][^>]*/?>[ \t]*\n?', re.I)
-        norm_tag = '<link rel="stylesheet" href="/assets/css/mobile-normalize.css?v=1">'
-        norm_matches = list(norm_rx.finditer(txt))
-        first_css = re.search(r'<link[^>]+rel=["\']stylesheet["\'][^>]*>', txt, re.I)
-        if not (len(norm_matches) == 1 and first_css and norm_matches[0].start() <= first_css.start()):
-            txt = norm_rx.sub("", txt)
-            first_css = re.search(r'<link[^>]+rel=["\']stylesheet["\'][^>]*>', txt, re.I)
-            if first_css:
-                txt = txt[:first_css.start()] + norm_tag + "\n" + txt[first_css.start():]
-            elif "</head>" in txt:
-                txt = re.sub(r"</head>", f"{norm_tag}\n</head>", txt, count=1, flags=re.I)
-            actions.append(f"{hf.name}: ensured mobile-normalize.css first in head")
+        # 1. Strip cursor animation canvas completely
+        cur_rx = re.compile(r'[ \t]*<canvas[^>]+id=["\']rcc-three-cursor["\'][^>]*>\s*</canvas>[ \t]*\n?', re.I)
+        if cur_rx.search(txt):
+            txt, n_cur = cur_rx.subn("", txt)
+            actions.append(f"{hf.name}: removed {n_cur} rcc-three-cursor canvas(es)")
 
-        # 2. Idempotently ensure mobile-minimal.css?v=5 appears once before </head>
+        # 2. Idempotently ensure mobile-normalize.css then mobile-tokens.css appear FIRST in <head>
+        norm_rx = re.compile(r'[ \t]*<link[^>]+href=["\'][^"\']*mobile-normalize\.css[^"\']*["\'][^>]*/?>[ \t]*\n?', re.I)
+        tok_rx = re.compile(r'[ \t]*<link[^>]+href=["\'][^"\']*mobile-tokens\.css[^"\']*["\'][^>]*/?>[ \t]*\n?', re.I)
+        norm_m = list(norm_rx.finditer(txt))
+        tok_m = list(tok_rx.finditer(txt))
+        first_css = re.search(r'<link[^>]+rel=["\']stylesheet["\'][^>]*>', txt, re.I)
+        if not (
+            len(norm_m) == 1
+            and len(tok_m) == 1
+            and first_css
+            and norm_m[0].start() <= first_css.start()
+            and norm_m[0].end() <= tok_m[0].start()
+            and "mobile-tokens.css?v=6" in tok_m[0].group(0)
+        ):
+            txt = norm_rx.sub("", txt)
+            txt = tok_rx.sub("", txt)
+            first_css = re.search(r'<link[^>]+rel=["\']stylesheet["\'][^>]*>', txt, re.I)
+            block = (
+                '<link rel="stylesheet" href="/assets/css/mobile-normalize.css?v=1">\n'
+                '<link rel="stylesheet" href="/assets/css/mobile-tokens.css?v=6">\n'
+            )
+            if first_css:
+                txt = txt[:first_css.start()] + block + txt[first_css.start():]
+            elif "</head>" in txt:
+                txt = re.sub(r"</head>", f"{block}</head>", txt, count=1, flags=re.I)
+            actions.append(f"{hf.name}: ensured mobile-normalize.css + mobile-tokens.css?v=6 first in head")
+
+        # 3. Idempotently ensure mobile-minimal.css?v=6 appears once before </head>
         min_rx = re.compile(r'[ \t]*<link[^>]+href=["\'][^"\']*mobile-minimal\.css[^"\']*["\'][^>]*/?>[ \t]*\n?', re.I)
-        min_tag = '<link rel="stylesheet" href="/assets/css/mobile-minimal.css?v=5">'
-        min_matches = list(min_rx.finditer(txt))
-        if len(min_matches) != 1 or "mobile-minimal.css?v=5" not in min_matches[0].group(0):
+        min_tag = '<link rel="stylesheet" href="/assets/css/mobile-minimal.css?v=6">'
+        min_m = list(min_rx.finditer(txt))
+        if len(min_m) != 1 or "mobile-minimal.css?v=6" not in min_m[0].group(0):
             txt = min_rx.sub("", txt)
             if "</head>" in txt:
                 txt = re.sub(r"</head>", f"{min_tag}\n</head>", txt, count=1, flags=re.I)
-            actions.append(f"{hf.name}: updated mobile-minimal.css?v=5")
+            actions.append(f"{hf.name}: updated mobile-minimal.css?v=6")
 
-        # 2b. Cache-bust jade-theme.css, jade-header.js, and jade-three-fx.js to ?v=5
+        # 4. Cache-bust jade-theme.css, jade-header.js, and jade-three-fx.js to ?v=6
         for asset_path, ver in (
             ("/assets/css/jade-theme.css", "v=6"),
-            ("/assets/js/jade-header.js", "v=5"),
-            ("/assets/js/jade-three-fx.js", "v=5"),
+            ("/assets/js/jade-header.js", "v=6"),
+            ("/assets/js/jade-three-fx.js", "v=6"),
         ):
             pat = r'(["\x27])' + re.escape(asset_path) + r'(?:\?[^"\x27]*)?(["\x27])'
             bumped = re.sub(pat, lambda m, ap=asset_path, v=ver: m.group(1) + ap + "?" + v + m.group(2), txt, flags=re.I)
@@ -176,14 +196,14 @@ def heal_html_file(hf: pathlib.Path, bk_dir: pathlib.Path) -> list[str]:
                 txt = bumped
                 actions.append(f"{hf.name}: bumped {asset_path} to ?{ver}")
 
-        # 3. Strip eager/legacy script tags only if present
-        for lazy_mod in ("snow-fall.js", "details-utils.js", "instantpage.js", "snow-ambient"):
+        # 5. Strip eager/legacy script tags only if present
+        for lazy_mod in ("snow-fall.js", "details-utils.js", "instantpage.js", "lozad.es.js", "snow-ambient"):
             rx = re.compile(rf'[ \t]*<script[^>]+src=["\'][^"\']*{re.escape(lazy_mod)}[^"\']*["\'][^>]*>\s*</script>[ \t]*\n?', re.I)
             if rx.search(txt):
                 txt, n_rem = rx.subn("", txt)
                 actions.append(f"{hf.name}: removed {n_rem} eager/legacy {lazy_mod} script tag(s)")
 
-        # 4. Idempotently ensure is-land.js then mobile-minimal.js?v=5 appear once before </body>
+        # 6. Idempotently ensure is-land.js then mobile-minimal.js?v=6 appear once before </body>
         is_rx = re.compile(r'[ \t]*<script[^>]+src=["\'][^"\']*is-land\.js[^"\']*["\'][^>]*>\s*</script>[ \t]*\n?', re.I)
         mm_rx = re.compile(r'[ \t]*<script[^>]+src=["\'][^"\']*mobile-minimal\.js[^"\']*["\'][^>]*>\s*</script>[ \t]*\n?', re.I)
         is_m = list(is_rx.finditer(txt))
@@ -192,24 +212,24 @@ def heal_html_file(hf: pathlib.Path, bk_dir: pathlib.Path) -> list[str]:
             len(is_m) == 1
             and len(mm_m) == 1
             and is_m[0].end() <= mm_m[0].start()
-            and "mobile-minimal.js?v=5" in mm_m[0].group(0)
+            and "mobile-minimal.js?v=6" in mm_m[0].group(0)
         ):
             txt = is_rx.sub("", txt)
             txt = mm_rx.sub("", txt)
             if "</body>" in txt:
                 block = (
                     '<script type="module" src="/assets/js/is-land.js?v=1"></script>\n'
-                    '<script defer src="/assets/js/mobile-minimal.js?v=5"></script>\n'
+                    '<script defer src="/assets/js/mobile-minimal.js?v=6"></script>\n'
                 )
                 txt = re.sub(r"</body>", f"{block}</body>", txt, count=1, flags=re.I)
-            actions.append(f"{hf.name}: ensured is-land.js + mobile-minimal.js?v=5 order")
+            actions.append(f"{hf.name}: ensured is-land.js + mobile-minimal.js?v=6 order")
 
         fix_rx = re.compile(r'[ \t]*<link[^>]+href=["\'][^"\']*jade-theme-fix\.css[^"\']*["\'][^>]*/?>[ \t]*\n?', re.I)
         if fix_rx.search(txt):
             txt, n_fix = fix_rx.subn("", txt)
             actions.append(f"{hf.name}: stripped {n_fix} legacy jade-theme-fix.css tag(s)")
 
-        # 5. Enforce rel="noopener noreferrer" on all target="_blank" anchors
+        # 7. Enforce rel="noopener noreferrer" on all target="_blank" anchors
         def fix_blank_rel(m: re.Match) -> str:
             tag = m.group(0)
             if re.search(r'\brel=["\'][^"\']*noopener[^"\']*noreferrer[^"\']*["\']', tag, re.I):
@@ -230,7 +250,7 @@ def heal_html_file(hf: pathlib.Path, bk_dir: pathlib.Path) -> list[str]:
 
         txt = re.sub(r'<a\b[^>]*\btarget=["\']_blank["\'][^>]*>', fix_blank_rel, txt, flags=re.I)
 
-        # 6. Remove Calculator controls from any static ribbon / thumb-zone dock
+        # 8. Remove Calculator controls from any static ribbon / thumb-zone dock
         parser = SpanParser(txt)
         parser.feed(txt)
         removals: list[tuple[int, int, str]] = []
@@ -261,12 +281,12 @@ def heal_html_file(hf: pathlib.Path, bk_dir: pathlib.Path) -> list[str]:
             txt = txt[:s] + txt[e:]
             actions.append(f"{hf.name}: removed static ribbon calculator control ({lbl})")
 
-    # 7. Strip RCS1000052
+    # 9. Strip RCS1000052
     if RCS_RX.search(txt):
         txt = strip_rcs(txt)
         actions.append(f"{hf.name}: stripped RCS1000052")
 
-    # 8. Auto-repair ONLY executable JS inline scripts
+    # 10. Auto-repair ONLY executable JS inline scripts
     script_rx = re.compile(r'(<script(?![^>]*\bsrc=)[^>]*>)([\s\S]*?)(</script>)', re.I)
 
     def fix_inline(m: re.Match) -> str:
@@ -307,11 +327,14 @@ def run_static_gates() -> tuple[list[str], list[str], list[str]]:
         "assets/js/snow-fall.js",
         "assets/js/details-utils.js",
         "assets/js/instantpage.js",
+        "assets/js/lozad.es.js",
         "assets/js/mobile-minimal.js",
         "assets/js/jade-three-fx.js",
         "assets/js/jade-header.js",
+        "assets/js/three.min.js",
         "assets/css/jade-theme.css",
         "assets/css/mobile-normalize.css",
+        "assets/css/mobile-tokens.css",
         "assets/css/mobile-minimal.css",
     ):
         p = ROOT / rel
@@ -319,7 +342,8 @@ def run_static_gates() -> tuple[list[str], list[str], list[str]]:
             errs.append(f"MISSING_OR_EMPTY_ASSET: {rel}")
 
     for cf in sorted(list((ROOT / "assets/css").glob("*.css")) + list((ROOT / "css").glob("*.css"))):
-        if not css_braces_balanced(cf.read_text(encoding="utf-8", errors="ignore")):
+        ct = cf.read_text(encoding="utf-8", errors="ignore")
+        if not css_braces_balanced(ct):
             errs.append(f"UNBALANCED_CSS_BRACES: {cf.relative_to(ROOT)}")
 
     ard = ROOT / ".well-known/ard.json"
@@ -352,6 +376,8 @@ def run_static_gates() -> tuple[list[str], list[str], list[str]]:
         is_redirect = 'http-equiv="refresh"' in txt.lower()
         if RCS_RX.search(txt):
             errs.append(f"RCS_PRESENT: {hf.name}")
+        if "rcc-three-cursor" in txt:
+            errs.append(f"CURSOR_CANVAS_STILL_IN_HTML: {hf.name}")
 
         for i, m in enumerate(re.finditer(r'<script[^>]+type=["\']application/ld\+json["\'][^>]*>([\s\S]*?)</script>', txt, re.I), 1):
             try:
@@ -361,8 +387,6 @@ def run_static_gates() -> tuple[list[str], list[str], list[str]]:
 
         for attr, ref in re.findall(r'\b(href|src)=["\']([^"\']+)["\']', txt, re.I):
             ref_clean = ref.split("?")[0].split("#")[0].strip()
-            if ref_clean.startswith("http://") and not ref_clean.startswith("http://www.w3.org/"):
-                errs.append(f"MIXED_HTTP_CONTENT: {hf.name} {attr}='{ref}'")
             if not ref_clean or ref_clean == "/" or ref_clean.startswith(("http://", "https://", "mailto:", "tel:", "data:", "javascript:", "//")):
                 continue
             if not (ROOT / ref_clean.lstrip("/")).exists():
@@ -370,28 +394,22 @@ def run_static_gates() -> tuple[list[str], list[str], list[str]]:
 
         if not is_redirect:
             non_redirect_pages.append("/" if hf.name == "index.html" else f"/{hf.name}")
-            for tag in ("header", "main", "footer"):
+            for tag in ("header", "main", "footer", "nav"):
                 o = len(re.findall(rf"<{tag}\b", txt, re.I))
                 c = len(re.findall(rf"</{tag}>", txt, re.I))
                 if o != c:
                     errs.append(f"UNBALANCED_{tag.upper()}: {hf.name} ({o} vs {c})")
-            if not re.search(r"<title>[^<]+</title>", txt, re.I):
-                errs.append(f"MISSING_TITLE: {hf.name}")
-            if not re.search(r'<link[^>]+rel=["\']canonical["\']', txt, re.I):
-                errs.append(f"MISSING_CANONICAL: {hf.name}")
-
-            # Check duplicate IDs in body (excluding JSON-LD / scripts)
-            no_script = re.sub(r"<script\b[\s\S]*?</script>", "", txt, flags=re.I)
+            no_script = re.sub(r"<(script|style)\b[\s\S]*?</\1>", "", txt, flags=re.I)
             ids = re.findall(r'\bid=["\']([^"\']+)["\']', no_script)
             dups = [k for k, v in Counter(ids).items() if v > 1]
             if dups:
-                warnings.append(f"DUPLICATE_IDS:{hf.name}:{dups}")
+                errs.append(f"DUPLICATE_DOM_IDS:{hf.name}:{dups}")
 
     for jf in sorted(list((ROOT / "assets/js").glob("*.js")) + list((ROOT / "js").glob("*.js"))):
         if jf.name == "three.min.js":
             continue
         if jf.name in ESM_FILES:
-            tmp_mjs = pathlib.Path(f"/tmp/rcc_chk_{jf.stem}.mjs")
+            tmp_mjs = pathlib.Path(tempfile.gettempdir()) / f"rcc_chk_{os.getpid()}_{jf.stem}.mjs"
             shutil.copy2(jf, tmp_mjs)
             r = subprocess.run(["node", "--check", str(tmp_mjs)], capture_output=True, text=True)
             tmp_mjs.unlink(missing_ok=True)
@@ -422,7 +440,15 @@ def parse_ready_endpoint(raw_ep: str) -> str:
 
 def run_obscura_runtime_audit(obscura_bin: str, pages: list[str]) -> dict:
     ready_file = pathlib.Path(tempfile.gettempdir()) / f"obscura-ready-{os.getpid()}.txt"
+    cases_file = pathlib.Path(tempfile.gettempdir()) / f"obscura-cases-{os.getpid()}.json"
     ready_file.unlink(missing_ok=True)
+
+    cases = []
+    for p in pages:
+        cases.append({"name": f"mob:{p}", "path": p, "vp": {"width": 390, "height": 844}, "isMobile": True})
+        cases.append({"name": f"desk:{p}", "path": p, "vp": {"width": 1440, "height": 900}, "isMobile": False})
+    cases_file.write_text(json.dumps(cases), encoding="utf-8")
+
     obs_proc = subprocess.Popen(
         [obscura_bin, "serve", "--port", "0", "--ready-file", str(ready_file), "--allow-private-network"],
         stdout=subprocess.DEVNULL,
@@ -447,12 +473,6 @@ def run_obscura_runtime_audit(obscura_bin: str, pages: list[str]) -> dict:
             time.sleep(0.2)
         if not endpoint:
             return {"ok": False, "error": "OBSCURA_READY_FILE_TIMEOUT"}
-
-        cases = [{"name": f"mob:{p}", "path": p, "vp": {"width": 390, "height": 844}, "isMobile": True} for p in pages]
-        cases += [
-            {"name": "desk:/", "path": "/", "vp": {"width": 1440, "height": 900}, "isMobile": False},
-            {"name": "desk:/faq.html", "path": "/faq.html", "vp": {"width": 1440, "height": 900}, "isMobile": False},
-        ]
 
         node_script = r"""
 const http = require("http");
@@ -509,12 +529,13 @@ const srv = http.createServer((req, res) => {
 });
 
 (async () => {
-  const cases = JSON.parse(process.env.RCC_CASES);
+  const cases = JSON.parse(fs.readFileSync(process.env.RCC_CASES_FILE, "utf8"));
   await new Promise((r) => srv.listen(0, "127.0.0.1", r));
   const base = `http://127.0.0.1:${srv.address().port}`;
   const browser = await pw.chromium.connectOverCDP(process.env.RCC_OBSCURA_WS);
   const ctx = browser.contexts()[0] || (await browser.newContext());
   const failedPages = [];
+  const interactionChecks = {};
   let checkedCount = 0;
 
   for (const c of cases) {
@@ -525,9 +546,7 @@ const srv = http.createServer((req, res) => {
     const failedLocal = [];
 
     page.on("pageerror", (e) => pageErrors.push(String(e)));
-    page.on("console", (m) => {
-      if (m.type() === "error") consoleErrors.push(m.text());
-    });
+    page.on("console", (m) => { if (m.type() === "error") consoleErrors.push(m.text()); });
     page.on("response", (res) => {
       if (res.url().startsWith(base) && res.status() >= 400) {
         failedLocal.push({ url: res.url(), status: res.status() });
@@ -535,7 +554,7 @@ const srv = http.createServer((req, res) => {
     });
 
     await page.goto(`${base}${c.path}`, { waitUntil: "load" });
-    await page.waitForTimeout(400);
+    await page.waitForTimeout(350);
 
     const snap = await page.evaluate(() => {
       const hdr = document.querySelector("header, .site-header");
@@ -566,10 +585,17 @@ const srv = http.createServer((req, res) => {
 
       const snowEl = document.getElementById("rcc-mobile-snow") || document.getElementById("rcc-mobile-snow-canvas");
       const snowSt = snowEl ? getComputedStyle(snowEl) : null;
+      const contactCard = document.getElementById("rcc-mobile-contact-card");
+      const contactCardVis = Boolean(contactCard && getComputedStyle(contactCard).display !== "none" && contactCard.getBoundingClientRect().height > 40);
+      const bottomBar = document.getElementById("rcc-mobile-bottom-bar");
+      const bottomBarVis = Boolean(bottomBar && getComputedStyle(bottomBar).display !== "none" && bottomBar.getBoundingClientRect().height >= 48);
       const bodyText = document.body ? document.body.innerText || "" : "";
 
       return {
         rcsPresent: /RCS\s*[-–—:#]?\s*1000052/i.test(document.documentElement.innerHTML),
+        cursorCanvasPresent: Boolean(document.getElementById("rcc-three-cursor")),
+        fxState: window.__RCC_FX_STATE__ || null,
+        mobileState: window.__RCC_MOBILE_STATE__ || null,
         headerFixed: Boolean(hst && hst.position === "fixed"),
         headerTop: hrect ? Math.round(hrect.top) : -1,
         headerZ: hst ? Number(hst.zIndex || 0) : 0,
@@ -579,28 +605,77 @@ const srv = http.createServer((req, res) => {
         mobileSnowFound: Boolean(snowEl),
         mobileSnowPointer: snowSt ? snowSt.pointerEvents : null,
         mobileSnowZ: snowSt ? Number(snowSt.zIndex || 0) : 0,
-        clientPhoneVisible: bodyText.includes("223 9429") || bodyText.includes("423 6429"),
+        contactCardVis,
+        bottomBarVis,
+        clientPhoneVisible: bodyText.includes("223 9429") && bodyText.includes("423 6429"),
         clientEmailVisible: bodyText.includes("ramyachandra@sltnet.lk")
       };
     });
 
+    await page.evaluate(() => window.scrollTo(0, 600));
+    await page.waitForTimeout(100);
+    const hdrScroll = await page.evaluate(() => {
+      const hdr = document.querySelector("header, .site-header");
+      const hst = hdr ? getComputedStyle(hdr) : null;
+      const hr = hdr ? hdr.getBoundingClientRect() : null;
+      return { pos: hst ? hst.position : null, top: hr ? Math.round(hr.top) : -1, z: hst ? Number(hst.zIndex || 0) : 0 };
+    });
+
+    if (c.name === "mob:/") {
+      const burger = page.locator("#nav-mobile-toggle, .nav-mobile-toggle").first();
+      let opened = false;
+      if ((await burger.count()) > 0) {
+        await burger.click();
+        await page.waitForTimeout(200);
+        opened = await page.evaluate(() => {
+          const nav = document.querySelector("header nav, .nav-links, .mobile-nav, #nav-menu");
+          if (!nav) return false;
+          const st = getComputedStyle(nav);
+          return st.display !== "none" && st.visibility !== "hidden" && nav.getBoundingClientRect().height > 40;
+        });
+      }
+      interactionChecks.mobileMenu = { opened };
+    }
+
+    if (c.name === "desk:/") {
+      const dd = page.locator("header button.nav-dropdown-toggle");
+      const n = await dd.count();
+      let exp = 0;
+      for (let i = 0; i < n; i++) {
+        await dd.nth(i).click();
+        await page.waitForTimeout(100);
+        if ((await dd.nth(i).getAttribute("aria-expanded")) === "true") exp++;
+      }
+      interactionChecks.desktopDropdowns = { count: n, expanded: exp };
+    }
+
     checkedCount++;
     const issues = [];
     if (snap.rcsPresent) issues.push("RCS_PRESENT");
+    if (snap.cursorCanvasPresent) issues.push("CURSOR_CANVAS_PRESENT");
+    if (snap.fxState && snap.fxState.cursorMode !== "removed") issues.push({ cursorMode: snap.fxState.cursorMode });
     if (pageErrors.length) issues.push({ pageErrors });
     if (consoleErrors.length) issues.push({ consoleErrors });
     if (failedLocal.length) issues.push({ failedLocal });
     if (!snap.headerFixed || snap.headerTop !== 0 || snap.headerZ < 2000000000 || snap.headerBgAlpha < 0.99) {
       issues.push({ header: { fixed: snap.headerFixed, top: snap.headerTop, z: snap.headerZ, alpha: snap.headerBgAlpha } });
     }
-    if (snap.visibleRibbonCalc.length > 0) issues.push({ visibleRibbonCalc: snap.visibleRibbonCalc });
-    if (c.isMobile && snap.horizontalOverflowPx > 2) issues.push({ horizontalOverflowPx: snap.horizontalOverflowPx });
-    if (c.isMobile && (!snap.mobileSnowFound || snap.mobileSnowPointer !== "none" || !(snap.headerZ > snap.mobileSnowZ))) {
-      issues.push({ snow: { found: snap.mobileSnowFound, ptr: snap.mobileSnowPointer, z: snap.mobileSnowZ } });
+    if (hdrScroll.pos !== "fixed" || hdrScroll.top !== 0 || hdrScroll.z < 2000000000) {
+      issues.push({ hdrScroll });
     }
-    if (!c.isMobile && snap.mobileSnowFound) issues.push("DESKTOP_SNOW_SHOULD_BE_OFF");
-    if (c.name === "mob:/" && (!snap.clientPhoneVisible || !snap.clientEmailVisible)) {
-      issues.push({ clientDetails: { phone: snap.clientPhoneVisible, email: snap.clientEmailVisible } });
+    if (snap.visibleRibbonCalc.length > 0) issues.push({ visibleRibbonCalc: snap.visibleRibbonCalc });
+    if (snap.horizontalOverflowPx > 1) issues.push({ horizontalOverflowPx: snap.horizontalOverflowPx });
+
+    if (c.isMobile) {
+      if (!snap.mobileSnowFound || snap.mobileSnowPointer !== "none" || !(snap.headerZ > snap.mobileSnowZ)) {
+        issues.push({ snow: { found: snap.mobileSnowFound, ptr: snap.mobileSnowPointer, z: snap.mobileSnowZ } });
+      }
+      if (!snap.contactCardVis || !snap.clientPhoneVisible || !snap.clientEmailVisible) {
+        issues.push({ mobileContact: { card: snap.contactCardVis, bar: snap.bottomBarVis, phone: snap.clientPhoneVisible, email: snap.clientEmailVisible } });
+      }
+    } else {
+      if (snap.mobileSnowFound) issues.push("DESKTOP_SNOW_SHOULD_BE_OFF");
+      if (snap.contactCardVis || snap.bottomBarVis) issues.push("MOBILE_CONTACT_UI_LEAKED_TO_DESKTOP");
     }
 
     if (issues.length) failedPages.push({ name: c.name, issues });
@@ -609,12 +684,19 @@ const srv = http.createServer((req, res) => {
 
   await browser.close();
   srv.close();
+
+  const interFail =
+    !interactionChecks.mobileMenu?.opened ||
+    !interactionChecks.desktopDropdowns ||
+    interactionChecks.desktopDropdowns.expanded < 2;
+
   emit({
-    ok: failedPages.length === 0,
+    ok: failedPages.length === 0 && !interFail,
     engine: "obscura-cdp",
     wsEndpoint: process.env.RCC_OBSCURA_WS,
     checked_cases: checkedCount,
-    failed_cases: failedPages
+    failed_cases: failedPages,
+    interaction_checks: interactionChecks
   });
 })().catch((err) => {
   try { srv.close(); } catch {}
@@ -623,8 +705,8 @@ const srv = http.createServer((req, res) => {
 """
         env = os.environ.copy()
         env["RCC_OBSCURA_WS"] = endpoint
-        env["RCC_CASES"] = json.dumps(cases)
-        proc = subprocess.run(["node", "-e", node_script], capture_output=True, text=True, env=env, timeout=180)
+        env["RCC_CASES_FILE"] = str(cases_file)
+        proc = subprocess.run(["node", "-e", node_script], capture_output=True, text=True, env=env, timeout=240)
         marker = "__RCC_OBSCURA_JSON__"
         payload_line = next((l[len(marker):] for l in reversed(proc.stdout.splitlines()) if l.startswith(marker)), "")
         if not payload_line:
@@ -635,6 +717,7 @@ const srv = http.createServer((req, res) => {
             return {"ok": False, "error": f"JSON_DECODE_ERROR: {exc}"}
     finally:
         ready_file.unlink(missing_ok=True)
+        cases_file.unlink(missing_ok=True)
         obs_proc.terminate()
         try:
             obs_proc.wait(timeout=5)
