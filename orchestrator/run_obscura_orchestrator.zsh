@@ -20,7 +20,7 @@ check_live_page() {
   local url="$1"
   local label="$2"
   local out
-  out="$("$OBS" fetch "$url" --eval "(function(){ const html = document.documentElement.innerHTML; const r = { url: '$label', title: document.title, rcs: /RCS\\s*[-–—:#]?\\s*1000052/i.test(html), cursor: Boolean(document.getElementById('rcc-three-cursor')), v6Mob: html.includes('mobile-minimal.js?v=6'), v6Fx: html.includes('jade-three-fx.js?v=6') }; if (r.rcs) throw new Error('LIVE_RCS_LEAK'); if (r.cursor) throw new Error('LIVE_CURSOR_PRESENT'); if (!r.v6Mob || !r.v6Fx) throw new Error('LIVE_STALE_V6:' + JSON.stringify(r)); return JSON.stringify(r); })()" 2>&1)"
+  out="$("$OBS" fetch "$url" --eval "(function(){ const html = document.documentElement.innerHTML; const r = { url: '$label', title: document.title, rcs: /RCS\\s*[-–—:#]?\\s*1000052/i.test(html), cursor: Boolean(document.getElementById('rcc-three-cursor')), v6Mob: html.includes('mobile-minimal.js?v=7'), v6Fx: html.includes('jade-three-fx.js?v=6') }; if (r.rcs) throw new Error('LIVE_RCS_LEAK'); if (r.cursor) throw new Error('LIVE_CURSOR_PRESENT'); if (!r.v6Mob || !r.v6Fx) throw new Error('LIVE_STALE_V6:' + JSON.stringify(r)); return JSON.stringify(r); })()" 2>&1)"
   echo "$out"
   if echo "$out" | grep -q "ERROR obscura::console"; then
     echo "LIVE_CONSOLE_ERROR_DETECTED on $url" >&2

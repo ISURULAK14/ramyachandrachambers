@@ -470,20 +470,74 @@
     };
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", syncAll, { once: true });
-  } else {
-    syncAll();
-  }
-  window.addEventListener("load", () => {
+  let ribbonObserver = null;
+  let sweepScheduled = false;
+  const sweepTimers = [];
+
+  function runRibbonSweep() {
+    sweepScheduled = false;
     removeCursorCanvases();
     const extra = removeRibbonCalculatorButtons();
     if (window.__RCC_MOBILE_STATE__ && extra > 0) {
-      window.__RCC_MOBILE_STATE__.ribbonCalcRemoved += extra;
+  window.__RCC_MOBILE_STATE__.ribbonCalcRemoved += extra;
     }
+  }
+
+  function scheduleRibbonSweep() {
+    if (sweepScheduled) return;
+    sweepScheduled = true;
+    requestAnimationFrame(runRibbonSweep);
+  }
+
+  function startRibbonGuard() {
+    if (ribbonObserver || !document.body || typeof MutationObserver === "undefined") return;
+    ribbonObserver = new MutationObserver((mutations) => {
+  for (const mut of mutations) {
+    const t = mut.target;
+    if (t && t.id && (t.id === "rcc-mobile-snow-host" || t.id === "rcc-mobile-snow" || t.id === "rcc-mobile-contact-card" || t.id === "rcc-mobile-bottom-bar")) {
+      continue;
+    }
+    scheduleRibbonSweep();
+    break;
+  }
+    });
+    ribbonObserver.observe(document.body, {
+  childList: true,
+  subtree: true,
+  attributes: true,
+  attributeFilter: ["class", "style"]
+    });
+  }
+
+  function teardownAll() {
+    stopCanvasFallback();
+    if (ribbonObserver) {
+  ribbonObserver.disconnect();
+  ribbonObserver = null;
+    }
+    while (sweepTimers.length) {
+  clearTimeout(sweepTimers.pop());
+    }
+  }
+
+  function boot() {
+    syncAll();
+    startRibbonGuard();
+    sweepTimers.push(setTimeout(runRibbonSweep, 150));
+    sweepTimers.push(setTimeout(runRibbonSweep, 600));
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot, { once: true });
+  } else {
+    boot();
+  }
+  window.addEventListener("load", () => {
+    runRibbonSweep();
+    sweepTimers.push(setTimeout(runRibbonSweep, 250));
   }, { once: true, passive: true });
 
   if (typeof mobileMQ.addEventListener === "function") mobileMQ.addEventListener("change", syncAll);
   if (typeof reducedMQ.addEventListener === "function") reducedMQ.addEventListener("change", syncAll);
-  window.addEventListener("pagehide", stopCanvasFallback, { once: true });
+  window.addEventListener("pagehide", teardownAll, { once: true });
 })();

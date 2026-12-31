@@ -350,3 +350,16 @@ canvas#rcc-mobile-snow-canvas {
     display: none !important;
   }
 }
+
+/* RCC_CALC_RIBBON_EXTRA_GUARD */
+@media (max-width: 768px) {
+  header > a[href*="calculator"],
+  header .mobile-actions a[href*="calculator"],
+  header .nav-cta[href*="calculator"],
+  [class*="mobile-nav"] a[href*="calculator"]:not(.nav-dropdown-menu a),
+  [class*="sticky"] a[href*="calculator"],
+  [class*="floating"] a[href*="calculator"],
+  [class*="quick-action"] a[href*="calculator"] {
+    display: none !important;
+  }
+}
