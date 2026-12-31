@@ -166,7 +166,7 @@ def heal_html_file(hf: pathlib.Path, bk_dir: pathlib.Path) -> list[str]:
 
         # 2b. Cache-bust jade-theme.css, jade-header.js, and jade-three-fx.js to ?v=5
         for asset_path, ver in (
-            ("/assets/css/jade-theme.css", "v=5"),
+            ("/assets/css/jade-theme.css", "v=6"),
             ("/assets/js/jade-header.js", "v=5"),
             ("/assets/js/jade-three-fx.js", "v=5"),
         ):

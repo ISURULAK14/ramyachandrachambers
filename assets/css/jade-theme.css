@@ -334,3 +334,17 @@ html body footer button {
 #rcc-three-cursor {
   z-index: 99990 !important;
 }
+
+/* RCC_COMPACT_FOOTER_CLEANUP */
+html body footer,
+html body footer.site-footer,
+html body footer.footer {
+  padding-top: 22px !important;
+  padding-bottom: 22px !important;
+}
+html body footer .footer-bottom,
+html body footer .footer-legal {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+  border-top: none !important;
+}
