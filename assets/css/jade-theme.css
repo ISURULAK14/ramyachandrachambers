@@ -51,7 +51,7 @@ html:root body header:is(.site-header,.header) {
   left: 0 !important;
   width: 100% !important;
   right: auto !important;
-  z-index: 99999 !important;
+  z-index: 2147483000 !important;
   pointer-events: auto !important;
   transform: none !important;
   margin: 0 !important;
